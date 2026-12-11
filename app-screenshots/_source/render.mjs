@@ -804,9 +804,55 @@ html,body{margin:0;width:${W}px;height:${H}px;overflow:hidden}*{font-family:${P.
 </div></body></html>`;
 }
 
-// Usage: node app-screenshots/_source/render.mjs [appstore|playstore] [file prefix]
+// The website's phones (src/app/index.web.tsx): just the phone, no headline, on a transparent
+// ground, into public/landing/phone-<screen>.png (then converted to .webp if ffmpeg is installed).
+// Run: node app-screenshots/_source/render.mjs web
+function webPhones() {
+  usePlatform('appstore');
+  const S = 2; // device pixels per point
+  const B = 12; // bezel
+  const R = P.RADIUS * S;
+  const pw = SW * S + B * 2;
+  const ph = SH * S + B * 2;
+  const outDir = join(repo, 'public', 'landing');
+  mkdirSync(outDir, { recursive: true });
+  for (const name of ['home', 'moments', 'chat', 'question', 'play', 'streak', 'together', 'ourMoments', 'album', 'memories']) {
+    const html = join(tmpDir, `web-${name}.html`);
+    writeFileSync(html, `<!doctype html><html lang="en"><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Nunito:wght@900&family=Noto+Color+Emoji&display=swap" rel="stylesheet">
+<style>@font-face{font-family:Ionicons;src:url('${ION_FONT}') format('truetype')}
+html,body{margin:0;width:${pw}px;height:${ph}px;overflow:hidden;background:transparent}*{font-family:Inter,'Noto Color Emoji',sans-serif}.emoji{font-family:'Noto Color Emoji',sans-serif}b{font-weight:700}</style></head>
+<body><div style="position:relative;width:${pw}px;height:${ph}px">
+  <div style="position:absolute;inset:0;border-radius:${R + B}px;background:#0B0A14;box-shadow:inset 0 0 0 3px #3A3560"></div>
+  <div style="position:absolute;left:${B}px;top:${B}px;width:${SW * S}px;height:${SH * S}px;border-radius:${R}px;overflow:hidden;background:#fff">
+    <div style="position:absolute;left:0;top:0;width:${SW}px;height:${SH}px;transform:scale(${S});transform-origin:0 0;overflow:hidden">${SCREENS[name]()}</div>
+  </div>
+</div></body></html>`);
+    const out = join(outDir, `phone-${name}.png`);
+    execFileSync(chrome, [
+      '--headless=new', '--disable-gpu', '--hide-scrollbars', '--allow-file-access-from-files',
+      '--run-all-compositor-stages-before-draw', '--disable-features=PaintHolding', '--disable-gpu-compositing',
+      '--default-background-color=00000000', '--force-device-scale-factor=1', `--window-size=${pw},${ph}`,
+      '--virtual-time-budget=8000', `--screenshot=${out}`, file(html),
+    ], { stdio: 'ignore' });
+    try {
+      execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', out, '-c:v', 'libwebp', '-quality', '82', out.replace(/\.png$/, '.webp')]);
+      rmSync(out);
+      console.log(`web  phone-${name}.webp`);
+    } catch {
+      console.log(`web  phone-${name}.png`);
+    }
+  }
+}
+
+// Usage: node app-screenshots/_source/render.mjs [appstore|playstore|web] [file prefix]
 const [onlyStore, onlyFile] = process.argv.slice(2);
 mkdirSync(tmpDir, { recursive: true });
+if (onlyStore === 'web') {
+  webPhones();
+  rmSync(tmpDir, { recursive: true, force: true });
+  process.exit(0);
+}
 for (const store of Object.keys(PLATFORMS)) {
   if (onlyStore && store !== onlyStore) continue;
   usePlatform(store);

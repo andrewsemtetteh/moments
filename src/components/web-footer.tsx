@@ -11,7 +11,7 @@ export function WebFooter() {
   return (
     <View style={[styles.footer, { borderTopColor: theme.border }]}>
       <ThemedText type="small" themeColor="textTertiary" style={styles.line}>
-        © {new Date().getFullYear()} Avolo Studios. All rights reserved.
+        © {new Date().getFullYear()} Vasemti. All rights reserved.
       </ThemedText>
     </View>
   );

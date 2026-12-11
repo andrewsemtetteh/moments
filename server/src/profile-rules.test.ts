@@ -16,15 +16,15 @@ describe('profile checks (PATCH /me and the Settings table route)', () => {
     expect(profileUpdateError({ gender_identity: 'robot' }, now)).toMatch(/listed options/);
   });
 
-  it('accepts a birthday 16 or more years ago, and clearing it', () => {
+  it('accepts a birthday 18 or more years ago, and clearing it', () => {
     expect(profileUpdateError({ birthday: '2000-01-01' }, now)).toBeNull();
-    expect(profileUpdateError({ birthday: '2010-10-19' }, now)).toBeNull(); // 16 today
+    expect(profileUpdateError({ birthday: '2008-10-19' }, now)).toBeNull(); // 18 today
     expect(profileUpdateError({ birthday: null }, now)).toBeNull();
   });
 
-  it('rejects under 16', () => {
-    expect(profileUpdateError({ birthday: '2010-10-21' }, now)).toMatch(/16 and over/);
-    expect(profileUpdateError({ birthday: '2015-05-05' }, now)).toMatch(/16 and over/);
+  it('rejects under 18', () => {
+    expect(profileUpdateError({ birthday: '2008-10-21' }, now)).toMatch(/18 and over/);
+    expect(profileUpdateError({ birthday: '2015-05-05' }, now)).toMatch(/18 and over/);
   });
 
   it('rejects dates that don’t exist, the future, and nonsense', () => {

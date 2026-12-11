@@ -49,7 +49,7 @@ export default function BirthdayScreen() {
   const days = picked ? daysUntilBirthday(date) : null;
   const next = picked ? nextBirthday(date) : null;
 
-  /** Continue: under 16 can't go on; the untouched start date is checked ("Is it 1 January 2000?"). */
+  /** Continue: under 18 can't go on; the untouched start date is checked ("Is it 1 January 2000?"). */
   const confirm = () => {
     if (!isOldEnough(date)) {
       askChoice({

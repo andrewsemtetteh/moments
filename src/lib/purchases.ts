@@ -3,7 +3,10 @@ import * as Crypto from 'expo-crypto';
 import { Linking, Platform } from 'react-native';
 import { create } from 'zustand';
 
-import { type SubscriptionPlanId, yearlySavingPercent } from '@/constants/subscription';
+// Type-only from constants/subscription: it re-exports BILLING_AVAILABLE from here, so a value
+// import would be a cycle ("Cannot access 'BILLING_AVAILABLE' before initialization" on web).
+import type { SubscriptionPlanId } from '@/constants/subscription';
+import { yearlySavingPercent } from '@/lib/plan-saving';
 
 /**
  * Moments Plus billing through Superwall (StoreKit 2 / Google Play Billing, no RevenueCat).

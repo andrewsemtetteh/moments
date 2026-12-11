@@ -1,7 +1,6 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { requestTrackingPermissionsAsync } from 'expo-tracking-transparency';
 import { useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Platform, StyleSheet, Text, View } from 'react-native';
 
 import { ShieldCharacter } from '@/components/onboarding/Characters';
 import { OnboardingStepScreen } from '@/components/onboarding/OnboardingStepScreen';
@@ -26,7 +25,13 @@ export default function TrackingScreen() {
   const next = async (ask: boolean) => {
     setBusy(true);
     try {
-      if (ask && !preview) await requestTrackingPermissionsAsync().catch(() => undefined);
+      if (ask && !preview && Platform.OS === 'ios') {
+        // Loaded here, not at the top: the native module only exists on iOS, and on web
+        // expo-router loads every route at startup ("Cannot find native module").
+        // eslint-disable-next-line @typescript-eslint/no-require-imports
+        const { requestTrackingPermissionsAsync } = require('expo-tracking-transparency') as typeof import('expo-tracking-transparency');
+        await requestTrackingPermissionsAsync().catch(() => undefined);
+      }
       await goNext(router, 'tracking', { userId, preview });
     } finally {
       setBusy(false);

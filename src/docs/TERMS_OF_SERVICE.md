@@ -28,7 +28,7 @@ Moments is a private relationship platform that enables:
 
 You must:
 
-* be at least 13 years old
+* be at least 18 years old
 * be legally allowed to use digital services in your region
 
 ---

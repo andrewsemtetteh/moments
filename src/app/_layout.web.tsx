@@ -1,17 +1,17 @@
 import '@/global.css';
 
-import { DarkTheme, DefaultTheme, ThemeProvider } from 'expo-router';
-import { useColorScheme } from 'react-native';
+import { DarkTheme, ThemeProvider } from 'expo-router';
+import { Slot } from 'expo-router';
 
-import { AnimatedSplashOverlay } from '@/components/animated-icon.web';
-import AppTabs from '@/components/app-tabs';
-
+/**
+ * The website: each page (the landing page, /legal/privacy, /legal/terms) draws its own header and
+ * footer (components/site/SiteChrome). A plain Slot, so every route shows when you open its link;
+ * the old tab wrapper only knew the home page.
+ */
 export default function WebLayout() {
-  const colorScheme = useColorScheme();
   return (
-    <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
-      <AnimatedSplashOverlay />
-      <AppTabs />
+    <ThemeProvider value={DarkTheme}>
+      <Slot />
     </ThemeProvider>
   );
 }

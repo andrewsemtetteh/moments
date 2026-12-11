@@ -1,16 +1,16 @@
 // Sentry's Expo config: adds debug ids to the bundle, so crash reports show our real code.
 const { getSentryExpoConfig } = require('@sentry/react-native/metro');
-const { resolve } = require('metro-resolver');
-
 /** @type {import('expo/metro-config').MetroConfig} */
 const config = getSentryExpoConfig(__dirname);
 
 // react-native-webrtc imports `event-target-shim/index`, but v6 only exports `.`
+// Use context.resolveRequest (Metro's default resolver). Calling metro-resolver's
+// `resolve` here re-enters this function and overflows the stack.
 config.resolver.resolveRequest = (context, moduleName, platform) => {
   if (moduleName === 'event-target-shim/index') {
-    return resolve(context, 'event-target-shim', platform);
+    return context.resolveRequest(context, 'event-target-shim', platform);
   }
-  return resolve(context, moduleName, platform);
+  return context.resolveRequest(context, moduleName, platform);
 };
 
 // Windows: Metro reads hundreds of cache files at once while building the app's

@@ -472,7 +472,7 @@ compat.post('/db', async (c) => {
       }
       const patch = cleanProtected(req.table, asked);
       checkDbValues(req.table, patch);
-      // The same checks as PATCH /me (birthday 16+, the gender list), so Settings can't skip them.
+      // The same checks as PATCH /me (birthday 18+, the gender list), so Settings can't skip them.
       if (req.table === 'users') {
         const problem = profileUpdateError(patch);
         if (problem) throw new ApiError(problem, 400, '23514');

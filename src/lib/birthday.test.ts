@@ -28,7 +28,7 @@ describe('birthdays', () => {
   });
 });
 
-describe('age (16+)', () => {
+describe('age (18+)', () => {
   const now = new Date('2026-10-19T09:00:00');
 
   it('works out age, before and after this year’s birthday', () => {
@@ -37,13 +37,13 @@ describe('age (16+)', () => {
     expect(ageOn('not a date', now)).toBeNull();
   });
 
-  it('is old enough from the 16th birthday', () => {
-    expect(isOldEnough('2010-10-19', now)).toBe(true);
-    expect(isOldEnough('2010-10-20', now)).toBe(false);
+  it('is old enough from the 18th birthday', () => {
+    expect(isOldEnough('2008-10-19', now)).toBe(true);
+    expect(isOldEnough('2008-10-20', now)).toBe(false);
     expect(isOldEnough(null, now)).toBe(false);
   });
 
   it('stops the birthday wheels at the youngest allowed year', () => {
-    expect(latestBirthYear(now)).toBe(2010);
+    expect(latestBirthYear(now)).toBe(2008);
   });
 });

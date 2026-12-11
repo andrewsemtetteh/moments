@@ -6,6 +6,7 @@ import {
   TabTriggerSlotProps,
   TabListProps,
 } from 'expo-router/ui';
+import { usePathname } from 'expo-router';
 import { Pressable, View, StyleSheet } from 'react-native';
 
 import { LogoMark } from '@/components/ui/Logo';
@@ -51,6 +52,8 @@ export function TabButton({ children, isFocused, ...props }: TabTriggerSlotProps
 
 export function CustomTabList(props: TabListProps) {
   const theme = useTheme();
+  // The landing page (index.web.tsx) draws its own nav.
+  if (usePathname() === '/') return null;
 
   return (
     <View {...props} style={styles.tabListContainer}>

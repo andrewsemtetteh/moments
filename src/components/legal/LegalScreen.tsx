@@ -14,11 +14,11 @@ interface LegalScreenProps {
   onBack?: () => void;
 }
 
-type LegalSection = { title: string; paragraphs: string[] };
+export type LegalSection = { title: string; paragraphs: string[] };
 
 /** Content is `Title\n\nParagraph.\n\nParagraph.\n\nNext Title\n\n...` — a block with no
  * terminal punctuation is a heading, everything else is a paragraph under it. */
-function parseLegalContent(raw: string): LegalSection[] {
+export function parseLegalContent(raw: string): LegalSection[] {
   const blocks = raw
     .split('\n\n')
     .map((block) => block.trim())

@@ -2,14 +2,10 @@ import { LegalScreen } from '@/components/legal/LegalScreen';
 import { SUPPORT_EMAIL } from '@/constants/links';
 import { MIN_AGE } from '@/lib/birthday';
 
-/** Shown at the top of both documents. Update it whenever either one changes. */
-const UPDATED = 'Last updated: 19 October 2026.';
-
 // LegalScreen reads each block as a heading when it doesn't end in . ! or ?, and as a
 // paragraph when it does.
 
-const TERMS = [
-  UPDATED,
+export const TERMS = [
   'Agreement to these terms',
   'By creating an account or using Moments, you agree to these Terms of Service and to our Privacy Policy. If you don’t agree, please don’t use the app.',
   'What Moments is',
@@ -42,8 +38,7 @@ const TERMS = [
   `Questions about these terms: ${SUPPORT_EMAIL}.`,
 ].join('\n\n');
 
-const PRIVACY = [
-  UPDATED,
+export const PRIVACY = [
   'Overview',
   'Moments is a private app for two people in a relationship. We collect what the app needs to work for you and your partner. We never sell your data, and we don’t show ads.',
   'Account and profile',

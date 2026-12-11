@@ -3,8 +3,8 @@
  * onboarding, and the table route Settings uses), so neither can skip them.
  */
 
-/** Moments is for 16 and over (Terms of Service). Keep in sync with MIN_AGE in src/lib/birthday.ts. */
-export const MIN_AGE = 16;
+/** Moments is for 18 and over (Terms of Service). Keep in sync with MIN_AGE in src/lib/birthday.ts. */
+export const MIN_AGE = 18;
 
 /** The genders you can pick (or none). Older answers stay valid. */
 export const GENDER_IDENTITIES = new Set([
@@ -36,10 +36,10 @@ export function profileUpdateError(body: Record<string, unknown>, now = new Date
     ) {
       return 'That birthday doesn’t look right';
     }
-    // Their 16th birthday must have come, anywhere in the world (14 hours covers the
+    // Their 18th birthday must have come, anywhere in the world (14 hours covers the
     // time zones ahead of UTC).
-    const sixteenth = Date.UTC(d.getUTCFullYear() + MIN_AGE, d.getUTCMonth(), d.getUTCDate(), 0);
-    if (sixteenth > now.getTime() + 14 * 3600_000) return `Moments is for people ${MIN_AGE} and over`;
+    const comesOfAge = Date.UTC(d.getUTCFullYear() + MIN_AGE, d.getUTCMonth(), d.getUTCDate(), 0);
+    if (comesOfAge > now.getTime() + 14 * 3600_000) return `Moments is for people ${MIN_AGE} and over`;
   }
   return null;
 }
