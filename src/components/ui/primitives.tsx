@@ -390,10 +390,10 @@ export function fieldOutline(
   colors: { text: string; accent: string; error: string; softFields?: boolean },
   state: { focused?: boolean; error?: boolean } = {},
 ) {
-  // Filled fields (the sign-in screens): no line at rest, only while typing or wrong.
-  const rest = colors.softFields ? 'transparent' : colors.text;
+  // The sign-in screens: a quiet ivory line at rest (no fill), coral while typing.
+  const rest = colors.softFields ? colorWithAlpha(colors.text, 0.28) : colors.text;
   return {
-    borderWidth: 2,
+    borderWidth: colors.softFields ? 1.5 : 2,
     borderColor: state.error ? colors.error : state.focused ? colors.accent : rest,
   };
 }

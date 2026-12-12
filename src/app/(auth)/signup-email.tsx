@@ -121,10 +121,9 @@ export default function SignupEmailScreen() {
         onPrimary={emailNext}
         primaryDisabled={(!email.trim() || !!emailError) && !(__DEV__ && designPass.on)}
         onBack={goBack}>
-        <Text style={[styles.fieldLabel, { color: colors.textSecondary }]}>EMAIL</Text>
         <AuthTextField
           variant="bold"
-          label=""
+          label="Email"
           autoFocus
           autoCapitalize="none"
           keyboardType="email-address"
@@ -204,7 +203,6 @@ const styles = StyleSheet.create({
   suggestion: { fontWeight: '800' },
   center: { textAlign: 'center' },
   flat: { marginTop: 0 },
-  fieldLabel: { fontSize: 13, fontWeight: '700', letterSpacing: 0.3, marginBottom: -10, marginLeft: 4 },
   rule: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: -4 },
   ruleText: { fontSize: 13, fontWeight: '700' },
   agreementRow: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 6 },

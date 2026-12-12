@@ -234,7 +234,9 @@ export default function AuthWelcomeScreen() {
             {
               paddingHorizontal: sidePad,
               paddingTop: insets.top + 6,
-              paddingBottom: insets.bottom > 0 ? Math.max(insets.bottom - 10, 8) : 10,
+              // The button and "Already have an account?" sit where they always have: the
+              // safe area (at least 16) plus 8 above the bottom.
+              paddingBottom: Math.max(insets.bottom, 16) + 8,
             },
           ]}
         >

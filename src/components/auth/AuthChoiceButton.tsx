@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 
+import { useAuthMetrics } from '@/components/auth/auth-metrics';
 import { cardSurface, colorWithAlpha } from '@/components/ui/primitives';
 import { useTheme } from '@/hooks/useTheme';
 
@@ -21,6 +22,9 @@ type Props = {
 /** The full-width pill used on the sign-up and sign-in pages (onboarding style). */
 export function AuthChoiceButton({ label, icon, onPress, variant = 'outline', loading, disabled }: Props) {
   const { colors } = useTheme();
+  // On the sign-in screens the pills shrink a little on short phones, so each screen fits.
+  const m = useAuthMetrics();
+  const fit = colors.softFields ? { height: m.button, borderRadius: m.button / 2 } : null;
   const filled = variant === 'filled';
   const fg = variant === 'white' ? '#1B1015' : filled ? colors.background : colors.text;
   const surface =
@@ -41,6 +45,7 @@ export function AuthChoiceButton({ label, icon, onPress, variant = 'outline', lo
         styles.btn,
         // Filled: the ink pill (Apple's own look). Outline: the main app's card look, in the theme.
         surface,
+        fit,
         { opacity: disabled && !loading ? 0.5 : pressed ? 0.85 : 1 },
       ]}>
       {loading ? (

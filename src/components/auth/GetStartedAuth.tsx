@@ -9,6 +9,7 @@ import Animated, { FadeInDown, runOnJS } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AuthChoiceButton } from '@/components/auth/AuthChoiceButton';
+import { useAuthMetrics } from '@/components/auth/auth-metrics';
 import { AuthLegalLinks } from '@/components/auth/AuthLegalLinks';
 import { useEnterApp } from '@/components/auth/useEnterApp';
 import { AppleIcon, GoogleIcon } from '@/components/auth/OAuthBrandIcon';
@@ -42,6 +43,7 @@ export function GetStartedAuth({ showBack = false }: Props) {
   const insets = useSafeAreaInsets();
   const { height: screenH } = useWindowDimensions();
   const { colors } = useTheme();
+  const m = useAuthMetrics();
   const showApple = Platform.OS === 'ios' || Platform.OS === 'android';
   // Still when everything fits.
   const fit = useScrollWhenNeeded();
@@ -93,8 +95,23 @@ export function GetStartedAuth({ showBack = false }: Props) {
       if (e.translationX > 80 || e.velocityX > 650) runOnJS(back)();
     });
 
-  // The photo takes about two fifths of the screen; shorter phones give the buttons the room.
-  const photoH = Math.round(Math.min(Math.max((screenH || 844) * 0.46, 200), 500));
+  // The photo takes up to 46% of the screen (as in the design). On shorter phones it gives
+  // way, so the sheet below (title, buttons, terms) always fits without scrolling.
+  const buttons = showApple ? 3 : 2;
+  const sheetH =
+    m.sheetTop +
+    m.titleLine * 2 +
+    8 +
+    m.subtitleLine +
+    m.actionsTop +
+    (buttons + 1) * (m.button + m.gap) +
+    34 + // "Already have an account?"
+    m.legalTop +
+    34 + // the terms (up to two lines)
+    insets.bottom +
+    14;
+  const H = screenH || 844;
+  const photoH = Math.round(Math.min(Math.max(Math.min(H * 0.46, H - sheetH), 120), 500));
 
   return (
     <GestureDetector gesture={swipeBack}>
@@ -120,21 +137,21 @@ export function GetStartedAuth({ showBack = false }: Props) {
             ) : null}
           </View>
 
-          <View style={[styles.sheet, { backgroundColor: colors.background, paddingBottom: insets.bottom + 14 }]}>
+          <View style={[styles.sheet, { backgroundColor: colors.background, paddingTop: m.sheetTop, paddingBottom: insets.bottom + 14 }]}>
             {/* A phone-width column on tablets, centred in the sheet. */}
             <View style={styles.column}>
             <Animated.View entering={FadeInDown.duration(380)}>
-              <Text style={[styles.title, { color: colors.text }]} maxFontSizeMultiplier={1.2}>
+              <Text style={[styles.title, { color: colors.text, fontSize: m.title, lineHeight: m.titleLine }]} maxFontSizeMultiplier={1.2}>
                 {invited ? 'Join your partner' : 'Let’s make'}
                 {'\n'}
                 <Text style={{ color: colors.highlightText }}>{invited ? 'on Moments.' : 'your space.'}</Text>
               </Text>
-              <Text style={[styles.subtitle, { color: colors.textSecondary }]} maxFontSizeMultiplier={1.3}>
+              <Text style={[styles.subtitle, { color: colors.textSecondary, fontSize: m.subtitle, lineHeight: m.subtitleLine }]} maxFontSizeMultiplier={1.3}>
                 {invited ? 'Sign up and you’re in together.' : 'Sign up, then invite your person.'}
               </Text>
             </Animated.View>
 
-            <Animated.View entering={FadeInDown.delay(80).duration(400)} style={styles.actions}>
+            <Animated.View entering={FadeInDown.delay(80).duration(400)} style={[styles.actions, { gap: m.gap, marginTop: m.actionsTop }]}>
               {showApple ? (
                 <AuthChoiceButton
                   variant="white"
@@ -168,7 +185,7 @@ export function GetStartedAuth({ showBack = false }: Props) {
 
             {/* The terms sit at the bottom; any spare height goes above them. */}
             <View style={styles.flex} />
-            <AuthLegalLinks style={styles.legal} />
+            <AuthLegalLinks style={[styles.legal, { marginTop: m.legalTop }]} />
             </View>
           </View>
         </ScrollView>

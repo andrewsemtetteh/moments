@@ -15,6 +15,7 @@ import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, { FadeInDown, FadeOut, LinearTransition, runOnJS } from 'react-native-reanimated';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { useAuthMetrics } from '@/components/auth/auth-metrics';
 import { Icon } from '@/components/ui/Icon';
 import { useTheme } from '@/hooks/useTheme';
 import { prevStep as stepBefore, stepProgress, stepRoute, type OnboardingStep } from '@/lib/onboarding-v2';
@@ -118,6 +119,8 @@ export function OnboardingStepScreen({
   // The sign-in screens (softFields): a round back button, the welcome's rounded font for the
   // title, and the email sign-up's three steps as three segments.
   const soft = !!colors.softFields;
+  // Sign-in screens: sizes tighten on short phones so each screen fits without scrolling.
+  const m = useAuthMetrics();
   const segments = soft && progressOverride != null ? 3 : 0;
 
   const primaryButton = (
@@ -128,6 +131,7 @@ export function OnboardingStepScreen({
       style={({ pressed }) => [
         styles.primary,
         { backgroundColor: colors.accent, opacity: primaryDisabled ? 0.4 : pressed ? 0.85 : 1 },
+        soft && { height: m.button, borderRadius: m.button / 2 },
         primaryButtonEdge(colors),
       ]}>
       {busy ? (
@@ -224,7 +228,7 @@ export function OnboardingStepScreen({
               keyboardDismissMode="interactive"
               // While typing, everything moves up under the header (centring
               // would leave the fields behind the keyboard).
-              contentContainerStyle={[styles.body, soft && styles.column, centered && !keyboardOpen && styles.bodyCentered, fill && styles.bodyFill]}
+              contentContainerStyle={[styles.body, soft && styles.column, soft && { gap: m.gap }, centered && !keyboardOpen && styles.bodyCentered, fill && styles.bodyFill]}
               keyboardShouldPersistTaps="handled"
               showsVerticalScrollIndicator={false}>
               {art && !keyboardOpen ? (
@@ -237,7 +241,7 @@ export function OnboardingStepScreen({
                 entering={FadeInDown.delay(60).duration(380)}
                 layout={LinearTransition.duration(220)}
                 maxFontSizeMultiplier={1.3}
-                style={[styles.title, { color: colors.text }, soft && styles.titleRounded, (centered || !!art) && styles.textCenter]}>
+                style={[styles.title, { color: colors.text }, soft && styles.titleRounded, soft && { fontSize: m.title, lineHeight: m.titleLine }, (centered || !!art) && styles.textCenter]}>
                 {title}
                 {titleAccent ? (
                   <>
@@ -251,7 +255,7 @@ export function OnboardingStepScreen({
                   entering={FadeInDown.delay(110).duration(380)}
                   layout={LinearTransition.duration(220)}
                   maxFontSizeMultiplier={1.4}
-                  style={[styles.subtitle, { color: colors.textSecondary }, (centered || !!art) && styles.textCenter]}>
+                  style={[styles.subtitle, { color: colors.textSecondary }, soft && { fontSize: m.subtitle, lineHeight: m.subtitleLine }, (centered || !!art) && styles.textCenter]}>
                   {subtitle}
                   {subtitleEmphasis ? (
                     <>
@@ -264,7 +268,7 @@ export function OnboardingStepScreen({
               <Animated.View
                 entering={FadeInDown.delay(160).duration(420)}
                 layout={LinearTransition.duration(220)}
-                style={[styles.content, fill && styles.flex]}>
+                style={[styles.content, soft && { gap: m.gap, marginTop: m.gap }, fill && styles.flex]}>
                 {children}
                 {primaryInline ? <View style={styles.inlinePrimary}>{primaryButton}</View> : null}
               </Animated.View>

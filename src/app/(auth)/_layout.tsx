@@ -1,5 +1,6 @@
 import { useFonts } from 'expo-font';
 import { Redirect, Stack } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
 import { Platform, StyleSheet, View } from 'react-native';
 
 import { LAUNCH_COLORS } from '@/constants/design-system';
@@ -23,6 +24,9 @@ export default function AuthLayout() {
   return (
     <ThemeOverride.Provider value={colors}>
     <View style={styles.flex}>
+      {/* Light clock and battery on the wine, whatever theme is saved (the root layout
+          picks dark ones for the light theme, which vanished on these screens). */}
+      <StatusBar style="light" />
       <Stack
         screenOptions={{
           headerShown: false,

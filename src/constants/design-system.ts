@@ -1,3 +1,5 @@
+import { LAUNCH } from '@/lib/launch-palette';
+
 export type AppTheme = 'default' | 'dark' | 'night' | 'violet' | 'amethyst' | 'blue' | 'coral' | 'cream' | 'paper' | 'color';
 
 /** Pastel card fills, one per part of the app (as Wrapped gives each story its own colour). */
@@ -283,10 +285,12 @@ export const LAUNCH_COLORS: ThemeColors = {
   ...DARK,
   sticker: false,
   softFields: true,
-  background: '#24101C',
-  backgroundElevated: '#2C1423',
-  surface: '#361B2C',
-  surfaceElevated: '#412336',
+  // The welcome's own colour (lib/launch-palette), so the two can never drift apart.
+  background: LAUNCH.bg,
+  // Fields and tiles: ivory laid over that wine at 4%, 7% and 12%.
+  backgroundElevated: '#2E0B1B',
+  surface: '#341222',
+  surfaceElevated: '#3F1F2D',
   surfaceGlass: 'rgba(255,249,244,0.06)',
   text: '#FFF9F4',
   textSecondary: 'rgba(255,249,244,0.74)',
@@ -294,14 +298,14 @@ export const LAUNCH_COLORS: ThemeColors = {
   accent: '#F94A60',
   onAccent: '#FFFFFF',
   accentSoft: 'rgba(249,74,96,0.16)',
-  accentMuted: '#412336',
+  accentMuted: '#3F1F2D',
   highlight: '#FF4D6D',
   highlightText: '#FF6B85',
   border: 'rgba(255,249,244,0.12)',
   borderStrong: 'rgba(255,249,244,0.24)',
   error: '#FF8A8A',
-  chatBackground: '#24101C',
-  gradientHero: ['#24101C', '#24101C', '#24101C'],
+  chatBackground: LAUNCH.bg,
+  gradientHero: [LAUNCH.bg, LAUNCH.bg, LAUNCH.bg],
   shadow: '#000000',
 };
 

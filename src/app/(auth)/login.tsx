@@ -12,6 +12,7 @@ import { AppleIcon, GoogleIcon } from '@/components/auth/OAuthBrandIcon';
 import { PasswordInput } from '@/components/auth/PasswordInput';
 import { useSocialSignIn } from '@/components/auth/useSocialSignIn';
 import { OnboardingStepScreen } from '@/components/onboarding/OnboardingStepScreen';
+import { useAuthMetrics } from '@/components/auth/auth-metrics';
 import { DrawnHeartLoop } from '@/components/ui/HeartLoopMark';
 import { separatorColor } from '@/components/ui/primitives';
 import { useTheme } from '@/hooks/useTheme';
@@ -42,6 +43,7 @@ const SECOND_FACTOR_COPY: Record<SecondFactor, { title: string; subtitle: string
  */
 export default function LoginScreen() {
   const router = useRouter();
+  const m = useAuthMetrics();
   const { colors } = useTheme();
   const { signIn, errors, fetchStatus } = useSignIn();
   const [email, setEmail] = useState('');
@@ -244,7 +246,8 @@ export default function LoginScreen() {
 
   return (
     <OnboardingStepScreen
-      art={<DrawnHeartLoop width={120} />}
+      // The heart steps aside on very short phones, so the form fits.
+      art={m.heart ? <DrawnHeartLoop width={m.heart} /> : undefined}
       title="Welcome back."
       subtitle="Your space missed you."
       centered
@@ -261,7 +264,7 @@ export default function LoginScreen() {
       // No back arrow here (swipe or the link below instead).
       // onBack={() => goBackOrReplace(router, '/(auth)/welcome')}
       onBack={null}>
-      <View style={styles.social}>
+      <View style={[styles.social, { gap: m.gap }]}>
         {showApple ? (
           <AuthChoiceButton
             variant="white"

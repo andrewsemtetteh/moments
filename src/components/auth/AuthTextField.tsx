@@ -10,7 +10,8 @@ import Animated, {
     withTiming,
 } from 'react-native-reanimated';
 
-import { fieldOutline } from '@/components/ui/primitives';
+import { useAuthMetrics } from '@/components/auth/auth-metrics';
+import { colorWithAlpha, fieldOutline } from '@/components/ui/primitives';
 import { useTheme } from '@/hooks/useTheme';
 
 const AnimatedText = Animated.createAnimatedComponent(Text);
@@ -54,19 +55,23 @@ export function AuthTextField({
   const [focused, setFocused] = useState(false);
   const floated = focused || value.length > 0;
   const bold = variant === 'bold';
-  // Filled fields (the sign-in screens): the label floats up inside the field, not onto a border.
+  // Sign-in screens: the label rests inside and, once tapped, floats up onto the border line,
+  // in a small gap cut from it (the page colour, so it has no visible background).
+  const m = useAuthMetrics();
   const soft = !!colors.softFields;
   // The page's own background (auth pages), unless a screen on a card passes its colour.
-  const fieldBg = fieldBackgroundColor ?? (soft ? colors.surface : colors.background);
+  // Sign-in screens too: outlined, no fill, so the label sits cleanly on the line.
+  const fieldBg = fieldBackgroundColor ?? colors.background;
   // Where the label rests (inside) and floats to (on the border line, or the top of a filled field).
-  const restTop = bold ? 19 : 14;
-  const floatTop = soft ? 8 : bold ? -10 : -9;
-  const restSize = bold ? 16 : 15;
-  const floatSize = bold ? 12 : 11;
+  const restTop = soft ? Math.round(m.field / 2) - 11 : bold ? 19 : 14;
+  const floatTop = soft ? -10 : bold ? -10 : -9;
+  const restSize = soft ? 16 : bold ? 16 : 15;
+  const floatSize = soft ? 12 : bold ? 12 : 11;
   const restColor = colors.textSecondary;
   // Bold: the onboarding fields' 2pt line in the theme's ink, the theme colour while typing.
   const focusColor = colors.accent;
-  const borderRest = bold ? fieldOutline(colors).borderColor : colors.border;
+  // Soft: a quiet ivory line at rest (so a floated label has a line to sit on), coral when tapped.
+  const borderRest = soft ? colorWithAlpha(colors.text, 0.28) : bold ? fieldOutline(colors).borderColor : colors.border;
 
   const focusProgress = useSharedValue(0);
   const labelProgress = useSharedValue(floated ? 1 : 0);
@@ -98,6 +103,15 @@ export function AuthTextField({
       backgroundColor: !soft && labelProgress.value > 0.05 ? fieldBg : 'transparent',
     };
   });
+  // Soft: the notch behind the floated label, shown only once it has left the inside.
+  const notchAnimStyle = useAnimatedStyle(() => ({ opacity: labelProgress.value > 0.6 ? 1 : 0 }));
+  const softLabelStyle = useAnimatedStyle(() => ({
+    top: interpolate(labelProgress.value, [0, 1], [restTop, floatTop]),
+  }));
+  const softTextStyle = useAnimatedStyle(() => ({
+    fontSize: interpolate(labelProgress.value, [0, 1], [restSize, floatSize]),
+    color: labelProgress.value < 0.5 ? restColor : interpolateColor(focusProgress.value, [0, 1], [restColor, focusColor]),
+  }));
 
   return (
     <Animated.View
@@ -106,13 +120,26 @@ export function AuthTextField({
         bold && styles.containerBold,
         // Filled; with no label inside (one shown above it), the text sits in the middle.
         soft && (label ? styles.containerSoft : styles.containerSoftBare),
+        // Shorter on short phones (sign-in screens), so each screen fits.
+        soft && { minHeight: m.field },
         { backgroundColor: fieldBg },
         containerAnimStyle,
         containerStyle,
       ]}>
-      <AnimatedText pointerEvents="none" style={[styles.label, bold && styles.labelBold, labelAnimStyle]}>
-        {label}
-      </AnimatedText>
+      {soft ? (
+        label ? (
+          <Animated.View pointerEvents="none" style={[styles.softLabel, softLabelStyle]}>
+            {/* Only the strip of line under the words is lifted out (a hairline gap), so the
+                label sits right on the line with no block behind it. */}
+            <Animated.View style={[styles.notch, { backgroundColor: colors.background }, notchAnimStyle]} />
+            <AnimatedText style={[styles.softLabelText, softTextStyle]}>{label}</AnimatedText>
+          </Animated.View>
+        ) : null
+      ) : (
+        <AnimatedText pointerEvents="none" style={[styles.label, bold && styles.labelBold, labelAnimStyle]}>
+          {label}
+        </AnimatedText>
+      )}
 
       <View style={styles.inputRow}>
         {prefix && <Text style={[styles.prefix, { color: colors.textSecondary }]}>{prefix}</Text>}
@@ -166,8 +193,14 @@ const styles = StyleSheet.create({
   containerBold: { borderWidth: 2, borderRadius: 16, minHeight: 58, paddingHorizontal: 16 },
   labelBold: { left: 12, fontWeight: '800', lineHeight: 18 },
   // Filled: taller, softer corners, the text sitting under the floated label.
-  containerSoft: { borderRadius: 18, minHeight: 62, paddingTop: 20, paddingBottom: 6 },
-  containerSoftBare: { borderRadius: 18, minHeight: 62 },
+  containerSoft: { borderRadius: 18, minHeight: 62, borderWidth: 1.5, paddingHorizontal: 16, paddingTop: 6, paddingBottom: 6 },
+  containerSoftBare: { borderRadius: 18, minHeight: 62, borderWidth: 1.5, paddingHorizontal: 16 },
+  // The label on the sign-in screens. Its words start where the typed text starts (the
+  // field's 16pt padding); floated, they're centred on the 1.5pt line.
+  softLabel: { position: 'absolute', left: 11, zIndex: 1, paddingHorizontal: 5 },
+  softLabelText: { lineHeight: 20, fontWeight: '600' },
+  // The gap in the line: the line's own height (1.5pt, from -1.5 to 0) plus a hair either side.
+  notch: { position: 'absolute', left: 0, right: 0, top: 8, height: 3 },
   inputBold: { fontSize: 18, fontWeight: '700' },
   inputRow: {
     flexDirection: 'row',

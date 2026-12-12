@@ -28,7 +28,7 @@ export function OtpCodeInput({ value, onChange, autoFocus = true }: Props) {
       <View style={styles.row}>
         {digits.map((char, index) => {
           const focused = value.length === index;
-          // Filled boxes (sign-in screens): only the box being typed in is outlined.
+          // Sign-in screens: outlined boxes, no fill; the one being typed in turns coral.
           return (
             <View
               key={index}
@@ -36,7 +36,7 @@ export function OtpCodeInput({ value, onChange, autoFocus = true }: Props) {
                 styles.box,
                 {
                   ...fieldOutline(colors, { focused: colors.softFields ? focused : focused || !!char }),
-                  backgroundColor: colors.softFields ? colors.surface : colors.background,
+                  backgroundColor: colors.background,
                 },
               ]}>
               <Text style={[styles.digitText, { color: colors.text }]}>{char}</Text>
