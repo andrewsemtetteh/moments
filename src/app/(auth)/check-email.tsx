@@ -5,7 +5,7 @@ import { Alert, Pressable, StyleSheet, Text } from 'react-native';
 
 import { OtpCodeInput } from '@/components/auth/OtpCodeInput';
 import { useEnterApp } from '@/components/auth/useEnterApp';
-import { EnvelopeCharacter } from '@/components/onboarding/Characters';
+import { AuthBadge } from '@/components/auth/AuthBadge';
 import { OnboardingStepScreen } from '@/components/onboarding/OnboardingStepScreen';
 import { useTheme } from '@/hooks/useTheme';
 import { formatAuthError, normalizeAuthEmail } from '@/lib/auth-errors';
@@ -104,29 +104,29 @@ export default function CheckEmailScreen() {
 
   return (
     <OnboardingStepScreen
-      art={<EnvelopeCharacter size={170} />}
-      title="Check your email"
-      subtitle={`We sent a 6 digit code to ${email}${flow === 'recovery' ? ' to reset your password' : ''}. Check spam if it’s not there.`}
+      art={<AuthBadge icon="mail" />}
+      // Sign-up's last step (3 of 3); a password reset has no steps.
+      progress={flow === 'signup' ? 1 : undefined}
+      title="Check your"
+      titleAccent="email."
+      subtitle="We sent a 6-digit code to"
+      subtitleEmphasis={email}
       primaryLabel={verifying || entering ? 'Verifying…' : 'Verify'}
       onPrimary={() => void handleVerify()}
       primaryDisabled={(code.length !== 6 || verifying || entering) && !(__DEV__ && designPass.on)}
       busy={verifying || entering}
       centered
-      // No back arrow here; "Wrong email? Change it" is the way back.
-      onBack={null}>
+      onBack={goBack}>
       {/* Opens calm: tap the boxes to type (or paste from Mail). */}
       <OtpCodeInput value={code} onChange={setCode} autoFocus={false} />
 
       <Pressable onPress={() => void handleResend()} disabled={resendCooldown > 0 || resending} hitSlop={8} style={styles.linkRow}>
         <Text style={[styles.muted, { color: colors.textSecondary }]}>
           Didn’t get it?{' '}
-          <Text style={[styles.strong, { color: resendCooldown > 0 || resending ? colors.textTertiary : colors.text }]}>
+          <Text style={resendCooldown > 0 || resending ? { color: colors.textTertiary } : [styles.strong, { color: colors.text }]}>
             {resending ? 'Sending…' : resendCooldown > 0 ? `Resend in 0:${String(resendCooldown).padStart(2, '0')}` : 'Resend code'}
           </Text>
         </Text>
-      </Pressable>
-      <Pressable onPress={goBack} hitSlop={8} style={styles.linkRow}>
-        <Text style={[styles.strong, { color: colors.text }]}>Wrong email? Change it</Text>
       </Pressable>
     </OnboardingStepScreen>
   );

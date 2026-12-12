@@ -23,7 +23,7 @@ export type AppIcon = {
 
 /** Every icon, the original first. Made by app-screenshots/_source/icons.mjs (assets/app-icons). */
 export const APP_ICONS: AppIcon[] = [
-  { id: null, label: 'Original', preview: require('@/assets/images/app-icon.png') },
+  { id: null, label: 'Original', preview: require('@/assets/images/app-icon-heart-loop.png') },
   { id: 'Happy', label: 'Happy', preview: require('@/assets/app-icons/Happy.png') },
   { id: 'InLove', label: 'In love', preview: require('@/assets/app-icons/InLove.png') },
   { id: 'Wink', label: 'Wink', preview: require('@/assets/app-icons/Wink.png') },

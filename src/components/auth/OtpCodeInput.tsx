@@ -28,14 +28,15 @@ export function OtpCodeInput({ value, onChange, autoFocus = true }: Props) {
       <View style={styles.row}>
         {digits.map((char, index) => {
           const focused = value.length === index;
+          // Filled boxes (sign-in screens): only the box being typed in is outlined.
           return (
             <View
               key={index}
               style={[
                 styles.box,
                 {
-                  ...fieldOutline(colors, { focused: focused || !!char }),
-                  backgroundColor: colors.background,
+                  ...fieldOutline(colors, { focused: colors.softFields ? focused : focused || !!char }),
+                  backgroundColor: colors.softFields ? colors.surface : colors.background,
                 },
               ]}>
               <Text style={[styles.digitText, { color: colors.text }]}>{char}</Text>

@@ -1,0 +1,180 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>@font-face{font-family:Nunito;src:url(file:///C:/Users/andre/OneDrive/Desktop/moments/assets/branding/moments-heart-loop/source/Nunito-ExtraBold.ttf);font-weight:800}
+:root{--bg:#FBF3EC;--el:#F3E4D8;--sel:#F0D8C6;--ink:#2B1B16;--ink2:rgba(43,27,22,.68);--ink3:rgba(43,27,22,.46);--line:rgba(43,27,22,.1);--berry:#A83E52;--coral:#FF4D6D;--amber:#C97B3C}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#E9DFD6;font-family:"SF Pro Text","Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;color:var(--ink);padding:40px;display:flex;gap:40px;width:max-content}
+.col{display:flex;flex-direction:column;gap:16px;align-items:center}
+.label{font:700 15px/1.2 "Segoe UI",system-ui;color:#5b4a42;letter-spacing:.02em;text-transform:uppercase}
+.label b{color:var(--berry)}
+.phone{width:393px;height:852px;border-radius:54px;background:var(--bg);position:relative;overflow:hidden;box-shadow:0 0 0 10px #1b1412,0 0 0 11px #3a2e2a,0 30px 60px -20px rgba(0,0,0,.45)}
+.sb{position:absolute;top:0;left:0;right:0;height:54px;display:flex;justify-content:space-between;align-items:center;padding:6px 34px 0 44px;font:600 16px/1 "SF Pro Text","Segoe UI",system-ui;z-index:20}
+.sb .ic{display:flex;gap:6px;align-items:center}
+.island{position:absolute;top:11px;left:50%;transform:translateX(-50%);width:124px;height:36px;border-radius:20px;background:#000;z-index:21}
+.home{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);width:138px;height:5px;border-radius:3px;background:var(--ink);z-index:21}
+.light .sb{color:#fff}.light .home{background:#fff}
+.mark{display:block}
+.brand{display:flex;align-items:center;gap:9px;font:800 21px/1 "Nunito","Segoe UI",system-ui;letter-spacing:-.3px}
+h1{font:900 38px/1.02 "SF Pro Display","Segoe UI Variable Display","Segoe UI",system-ui;letter-spacing:-1.2px}
+h1 em{font-style:normal;color:var(--berry)}
+.sub{font-size:16px;line-height:1.38;color:var(--ink2)}
+.cta{height:56px;border-radius:28px;background:var(--berry);color:#fff;font:800 17px/56px "Segoe UI",system-ui;text-align:center;box-shadow:inset 0 -3px 0 rgba(0,0,0,.14)}
+.signin{text-align:center;font-size:15px;color:var(--ink2);font-weight:600}
+.signin b{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+.av{width:30px;height:30px;border-radius:50%;background-size:cover;background-position:center;border:2px solid #fff;flex:none}
+.chip{display:inline-flex;align-items:center;gap:7px;height:30px;padding:0 12px 0 4px;border-radius:15px;background:rgba(255,255,255,.94);font:700 13px/1 "Segoe UI",system-ui;color:var(--ink)}
+.chip .av{width:22px;height:22px;border:0}
+.k{font:800 11px/1 "Segoe UI",system-ui;letter-spacing:.09em;text-transform:uppercase;color:var(--ink3)}
+
+/* ---------- A: Live moment ---------- */
+.A .wrap{position:absolute;inset:62px 22px 30px;display:flex;flex-direction:column;gap:16px}
+.A .photo{position:relative;height:350px;border-radius:26px;background:url(file:///C:/Users/andre/OneDrive/Desktop/moments/public/landing/photos/moment-sunset.jpg) center 60%/cover;box-shadow:0 18px 30px -18px rgba(61,42,34,.55)}
+.A .photo .chip{position:absolute;left:12px;top:12px}
+.A .cap{position:absolute;left:12px;bottom:12px;right:60px;background:rgba(255,255,255,.94);border-radius:16px 16px 16px 4px;padding:10px 12px;font:600 14px/1.3 "Segoe UI",system-ui}
+.A .react{position:absolute;right:12px;bottom:12px;width:40px;height:40px;border-radius:50%;background:var(--berry);display:grid;place-items:center}
+.A .q{background:var(--el);border-radius:20px;padding:14px 16px;display:flex;gap:12px;align-items:center}
+.A .q .t{font:800 15px/1.3 "Segoe UI",system-ui;flex:1}
+.A .duo{display:flex}.A .duo .av+.av{margin-left:-9px}
+.A .stack{margin-top:auto;display:flex;flex-direction:column;gap:14px}
+
+/* ---------- B: Story, real app ---------- */
+.B .hero{position:absolute;left:0;right:0;top:0;height:530px;background:url(file:///C:/Users/andre/OneDrive/Desktop/moments/public/landing/photos/trip-gondola.jpg) center/cover}
+.B .hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.38) 0,rgba(0,0,0,0) 26%,rgba(0,0,0,0) 60%,rgba(0,0,0,.25))}
+.B .bars{position:absolute;top:62px;left:22px;right:22px;display:flex;gap:5px;z-index:5}
+.B .bars i{flex:1;height:3px;border-radius:2px;background:rgba(255,255,255,.4);position:relative;overflow:hidden}
+.B .bars i.on{background:#fff}.B .bars i.half::after{content:"";position:absolute;inset:0 55% 0 0;background:#fff}
+.B .notif{position:absolute;z-index:5;left:22px;right:22px;top:84px;border-radius:20px;background:rgba(255,255,255,.95);padding:11px 14px;display:flex;gap:11px;align-items:center;box-shadow:0 12px 24px -14px rgba(0,0,0,.5)}
+.B .notif .ai{width:38px;height:38px;border-radius:10px;background:var(--coral);display:grid;place-items:center;flex:none}
+.B .notif p{font:600 13.5px/1.3 "Segoe UI",system-ui}.B .notif p b{display:block;font-weight:800}
+.B .notif small{margin-left:auto;align-self:flex-start;font:600 12px/1 "Segoe UI";color:var(--ink3)}
+.B .react{position:absolute;z-index:5;right:22px;top:420px;display:flex;gap:6px}
+.B .react span{height:38px;padding:0 13px;border-radius:19px;background:rgba(255,255,255,.95);font:700 14px/38px "Segoe UI";display:inline-flex;gap:6px;align-items:center}
+.B .sheet{position:absolute;left:0;right:0;bottom:0;top:490px;background:var(--bg);border-radius:30px 30px 0 0;padding:28px 24px 34px;display:flex;flex-direction:column;gap:12px}
+.B .sheet .cta{margin-top:auto}
+
+/* ---------- C: Two clocks ---------- */
+.C{background:#241A15}
+.C .sb{color:#F7ECE4}.C .home{background:var(--ink)}
+.C .top{position:absolute;left:0;right:0;top:0;height:470px;background:#241A15;color:#F7ECE4}
+.C .clocks{position:absolute;top:96px;left:24px;right:24px;display:flex;justify-content:space-between}
+.C .clock .city{font:700 12px/1 "Segoe UI";letter-spacing:.1em;text-transform:uppercase;color:rgba(247,236,228,.55)}
+.C .clock .time{font:800 44px/1 "Segoe UI Variable Display","Segoe UI";letter-spacing:-1.5px;margin-top:8px}
+.C .clock .who{display:flex;align-items:center;gap:8px;margin-top:12px;font:700 14px/1 "Segoe UI"}
+.C .clock.r{text-align:right}.C .clock.r .who{justify-content:flex-end}
+.C .clock .who .av{width:26px;height:26px;border-color:#241A15}
+.C .arc{position:absolute;top:238px;left:0;width:393px}
+.C .stat{position:absolute;top:388px;left:24px;right:24px;display:flex;gap:10px}
+.C .stat div{flex:1;background:rgba(247,236,228,.07);border-radius:16px;padding:12px 14px;font:600 12.5px/1.25 "Segoe UI";color:rgba(247,236,228,.7)}
+.C .stat b{display:block;color:#F7ECE4;font:800 18px/1.1 "Segoe UI";margin-bottom:3px}
+.C .bottom{position:absolute;left:0;right:0;bottom:0;top:470px;background:var(--bg);border-radius:30px 30px 0 0;padding:28px 24px 34px;display:flex;flex-direction:column;gap:12px}
+.C .bottom .cta{margin-top:auto}
+
+/* ---------- D: Question first ---------- */
+.D{background:var(--berry)}
+.D .sb{color:#fff}.D .home{background:var(--ink)}
+.D .top{position:absolute;inset:0 0 auto 0;height:520px;color:#fff;padding:74px 24px 0}
+.D .brand{color:#fff}
+.D .day{margin-top:30px;font:800 12px/1 "Segoe UI";letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.7)}
+.D .qq{font:900 35px/1.08 "SF Pro Display","Segoe UI Variable Display","Segoe UI";letter-spacing:-1px;margin-top:12px}
+.D .ans{margin-top:30px;display:flex;flex-direction:column;gap:10px}
+.D .b{max-width:82%;padding:12px 15px;border-radius:20px;font:600 15px/1.3 "Segoe UI"}
+.D .b.her{background:rgba(255,255,255,.16);border-bottom-left-radius:6px;display:flex;gap:10px;align-items:center}
+.D .b.her .blur{filter:blur(5px);opacity:.9}
+.D .b.her .lk{flex:none;width:26px;height:26px;border-radius:50%;background:rgba(255,255,255,.22);display:grid;place-items:center}
+.D .b.me{align-self:flex-end;background:#fff;color:var(--ink);border-bottom-right-radius:6px;display:flex;align-items:center;gap:4px}
+.D .b.me .caret{width:2px;height:18px;background:var(--berry);animation:none}
+.D .hint{font:600 13px/1.3 "Segoe UI";color:rgba(255,255,255,.75);display:flex;gap:7px;align-items:center}
+.D .bottom{position:absolute;left:0;right:0;bottom:0;top:520px;background:var(--bg);border-radius:30px 30px 0 0;padding:26px 24px 34px;display:flex;flex-direction:column;gap:12px}
+.D .feats{display:flex;gap:8px;flex-wrap:wrap}
+.D .feats span{height:32px;padding:0 12px;border-radius:16px;background:var(--el);font:700 13px/32px "Segoe UI";display:inline-flex;gap:6px;align-items:center}
+.D .bottom .cta{margin-top:auto}
+
+body{gap:26px;align-items:flex-start}
+.col{gap:12px}
+.note{width:393px;font:600 13.5px/1.4 "Segoe UI";color:#5b4a42;text-align:center}
+.note b{color:var(--ink)}
+.arrow{align-self:center;margin-top:-40px;color:#a08f86;font:700 28px/1 "Segoe UI"}
+.S .top{position:absolute;left:0;right:0;top:0;height:528px;overflow:hidden}
+.S .bars{position:absolute;top:58px;left:22px;right:22px;display:flex;gap:5px;z-index:6}
+.S .bars i{flex:1;height:3px;border-radius:2px;background:rgba(255,255,255,.38);overflow:hidden;position:relative}
+.S.lt .bars i{background:rgba(43,27,22,.14)}
+.S .bars i.on{background:#fff}.S.lt .bars i.on{background:var(--ink)}
+.S .bars i.cur::after{content:"";position:absolute;inset:0 45% 0 0;background:#fff}.S.lt .bars i.cur::after{background:var(--ink)}
+.S .logo{position:absolute;top:74px;left:22px;z-index:6;color:#fff}
+.S.lt .logo{color:var(--ink)}
+.S .sheet{position:absolute;left:0;right:0;bottom:0;top:500px;background:var(--bg);border-radius:30px 30px 0 0;padding:26px 24px 34px;display:flex;flex-direction:column;gap:10px;z-index:7}
+.S .sheet h1{font-size:33px}
+.S .sheet .cta{margin-top:auto}
+.S .home{background:var(--ink)}
+/* A */
+.SA .top{background:var(--el)}
+.SA .card{position:absolute;left:22px;right:22px;top:124px;height:340px;border-radius:26px;background:url(file:///C:/Users/andre/OneDrive/Desktop/moments/public/landing/photos/moment-sunset.jpg) center 60%/cover;box-shadow:0 18px 30px -18px rgba(61,42,34,.55)}
+.SA .card .chip{position:absolute;left:12px;top:12px}
+.SA .cap{position:absolute;left:12px;bottom:12px;right:62px;background:rgba(255,255,255,.94);border-radius:16px 16px 16px 4px;padding:10px 12px;font:600 14px/1.3 "Segoe UI"}
+.SA .like{position:absolute;right:12px;bottom:12px;width:40px;height:40px;border-radius:50%;background:var(--berry);display:grid;place-items:center;box-shadow:0 0 0 6px rgba(168,62,82,.25)}
+/* B */
+.SB .top{background:url(file:///C:/Users/andre/OneDrive/Desktop/moments/public/landing/photos/trip-gondola.jpg) center 40%/cover}
+.SB .top::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.45),rgba(0,0,0,0) 34%)}
+.SB .notif{position:absolute;z-index:5;left:22px;right:22px;top:124px;border-radius:20px;background:rgba(255,255,255,.95);padding:11px 14px;display:flex;gap:11px;align-items:center;box-shadow:0 12px 24px -14px rgba(0,0,0,.5)}
+.SB .notif .ai{width:38px;height:38px;border-radius:10px;background:var(--coral);display:grid;place-items:center;flex:none}
+.SB .notif p{font:600 13.5px/1.3 "Segoe UI"}.SB .notif p b{display:block;font-weight:800}
+.SB .notif small{margin-left:auto;align-self:flex-start;font:600 12px/1 "Segoe UI";color:var(--ink3)}
+.SB .rx{position:absolute;z-index:5;right:22px;top:440px;height:38px;padding:0 14px;border-radius:19px;background:rgba(255,255,255,.95);font:700 14px/38px "Segoe UI";display:flex;gap:7px;align-items:center}
+/* C */
+.SC .top{background:#241A15;color:#F7ECE4}
+.SC .clocks{position:absolute;top:132px;left:24px;right:24px;display:flex;justify-content:space-between}
+.SC .city{font:700 12px/1 "Segoe UI";letter-spacing:.1em;text-transform:uppercase;color:rgba(247,236,228,.55)}
+.SC .time{font:800 42px/1 "Segoe UI";letter-spacing:-1.5px;margin-top:8px}
+.SC .who{display:flex;align-items:center;gap:8px;margin-top:10px;font:700 14px/1 "Segoe UI"}
+.SC .r{text-align:right}.SC .r .who{justify-content:flex-end}
+.SC .who .av{width:24px;height:24px;border-color:#241A15}
+.SC .arc{position:absolute;top:262px;left:0}
+.SC .stat{position:absolute;top:416px;left:24px;right:24px;display:flex;gap:8px}
+.SC .stat div{flex:1;background:rgba(247,236,228,.08);border-radius:14px;padding:9px 12px;font:600 12px/1.25 "Segoe UI";color:rgba(247,236,228,.7)}
+.SC .stat b{display:block;color:#F7ECE4;font:800 16px/1.1 "Segoe UI";margin-bottom:2px}
+/* D */
+.SD .top{background:var(--berry);color:#fff;padding:130px 24px 0}
+.SD .day{font:800 12px/1 "Segoe UI";letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.7)}
+.SD .qq{font:900 31px/1.1 "Segoe UI Variable Display","Segoe UI";letter-spacing:-.9px;margin-top:12px}
+.SD .ans{margin-top:22px;display:flex;flex-direction:column;gap:10px}
+.SD .b{max-width:84%;padding:12px 15px;border-radius:20px;font:600 15px/1.3 "Segoe UI"}
+.SD .her{background:rgba(255,255,255,.16);border-bottom-left-radius:6px;display:flex;gap:10px;align-items:center}
+.SD .her .blur{filter:blur(5px)}
+.SD .lk{flex:none;width:26px;height:26px;border-radius:50%;background:rgba(255,255,255,.22);display:grid;place-items:center}
+.SD .me{align-self:flex-end;background:#fff;color:var(--ink);border-bottom-right-radius:6px;display:flex;align-items:center;gap:3px}
+.SD .caret{width:2px;height:18px;background:var(--berry)}
+</style></head><body><svg width="0" height="0" style="position:absolute">
+  <symbol id="m" viewBox="22 40 376 232">
+    <g fill="none" stroke="currentColor" stroke-width="15" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M194 104 C202 72 222 50 252 50 C290 50 316 80 304 122 C294 160 248 196 200 224 C150 252 90 262 30 260"/>
+      <path d="M194 104 C186 72 168 50 140 50 C104 50 78 82 90 124 C100 158 136 190 169 212.7"/>
+      <path d="M219.8 240.1 C238.2 247.6 258.1 253 280 256 C316 261 340 260 356 258"/>
+      <path d="M30 230 C62.6 228.4 96.6 225.4 134.1 216.8"/>
+    </g><circle cx="384" cy="247" r="10" fill="currentColor"/>
+  </symbol>
+  <symbol id="heart" viewBox="0 0 24 24"><path fill="currentColor" d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.8 4.5c2.1 0 3.6 1.2 4.4 2.5h1.6c.8-1.3 2.3-2.5 4.4-2.5 3.8 0 5.9 3.9 4.4 7.3C19.5 16.4 12 21 12 21z"/></symbol>
+  <symbol id="lock" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" d="M7 11V8a5 5 0 0 1 10 0v3M6 11h12v9H6z"/></symbol>
+  <symbol id="sig" viewBox="0 0 70 14"><path fill="currentColor" d="M0 10h4v4H0zM6 7h4v7H6zM12 4h4v10h-4zM18 0h4v14h-4z"/><path fill="none" stroke="currentColor" stroke-width="1.8" d="M30 6.5a10 10 0 0 1 14 0M33 9.5a5.5 5.5 0 0 1 8 0"/><circle cx="37" cy="12.4" r="1.5" fill="currentColor"/><rect x="48" y="1.5" width="19" height="11" rx="3" fill="none" stroke="currentColor" stroke-width="1.2" opacity=".5"/><rect x="50" y="3.5" width="15" height="7" rx="1.6" fill="currentColor"/></symbol>
+</svg><div class="col"><div class="label"><b>1</b> · Moments</div>
+<div class="phone S SA lt"><div class="island"></div><div class="sb"><span>9:41</span><span class="ic"><svg width="70" height="14"><use href="#sig"/></svg></span></div>
+<div class="top"><div class="card"><span class="chip"><span class="av" style="background-image:url(file:///C:/Users/andre/OneDrive/Desktop/moments/public/landing/photos/memory-holding-hands.jpg)"></span>Maya · just now</span><div class="cap">Sunset on the way home. Wish you were here</div><div class="like"><svg width="20" height="20" style="color:#fff"><use href="#heart"/></svg></div></div></div><div class="bars"><i class="cur"></i><i class=""></i><i class=""></i><i class=""></i></div><div class="logo brand"><svg class="mark" width="44" height="27" style="color:var(--coral)"><use href="#m"/></svg>moments</div>
+<div class="sheet"><span class="k">1 of 4 · Moments</span><h1>Your everyday,<br><em>together.</em></h1><p class="sub">A photo, a note, a mood. Shared only with your person.</p>
+<div class="cta">Get started</div><div class="signin">Already have an account? <b>Sign in</b></div></div><div class="home"></div></div>
+<div class="note"><b>Motion:</b> the photo card rises in, then the heart pops with a soft ring.</div></div><div class="arrow">›</div><div class="col"><div class="label"><b>2</b> · Chat &amp; reactions</div>
+<div class="phone S SB light"><div class="island"></div><div class="sb"><span>9:41</span><span class="ic"><svg width="70" height="14"><use href="#sig"/></svg></span></div>
+<div class="top"><div class="notif"><div class="ai"><svg width="26" height="17" style="color:#fff"><use href="#m"/></svg></div><p><b>Maya shared a moment</b>Day two in Venice. Next time, together.</p><small>now</small></div><div class="rx"><svg width="16" height="16" style="color:var(--berry)"><use href="#heart"/></svg>You loved this</div></div><div class="bars"><i class="on"></i><i class="cur"></i><i class=""></i><i class=""></i></div><div class="logo brand"><svg class="mark" width="44" height="27" style="color:#fff"><use href="#m"/></svg>moments</div>
+<div class="sheet"><span class="k">2 of 4 · Chat &amp; reactions</span><h1>See their day,<br><em>as it happens.</em></h1><p class="sub">Reply, react or send a voice note. Just between you two.</p>
+<div class="cta">Get started</div><div class="signin">Already have an account? <b>Sign in</b></div></div><div class="home"></div></div>
+<div class="note"><b>Motion:</b> slow zoom on the photo; the notification drops in from the top.</div></div><div class="arrow">›</div><div class="col"><div class="label"><b>3</b> · Long distance</div>
+<div class="phone S SC light"><div class="island"></div><div class="sb"><span>9:41</span><span class="ic"><svg width="70" height="14"><use href="#sig"/></svg></span></div>
+<div class="top"><div class="clocks"><div><div class="city">Lisbon</div><div class="time">21:41</div><div class="who"><span class="av" style="background-image:url(file:///C:/Users/andre/OneDrive/Desktop/moments/public/landing/photos/play-piggyback.jpg)"></span>You · Calm</div></div><div class="r"><div class="city">New York</div><div class="time">16:41</div><div class="who">Maya · Happy<span class="av" style="background-image:url(file:///C:/Users/andre/OneDrive/Desktop/moments/public/landing/photos/memory-holding-hands.jpg)"></span></div></div></div>
+<svg class="arc" width="393" height="150" viewBox="0 0 393 150"><path d="M40 120 C120 10 273 10 353 120" fill="none" stroke="rgba(247,236,228,.25)" stroke-width="2" stroke-dasharray="2 7" stroke-linecap="round"/><path d="M40 120 C90 50 150 30 196.5 30" fill="none" stroke="#FF4D6D" stroke-width="3" stroke-linecap="round"/><circle cx="40" cy="120" r="5" fill="#F7ECE4"/><circle cx="353" cy="120" r="5" fill="#F7ECE4"/><g transform="translate(184 18) rotate(8)"><path d="M2 10 L22 3 L26 4.5 L13 12 L9 20 L6 19.5 L8 13 L3 13 Z" fill="#FF4D6D"/></g><text x="196.5" y="80" text-anchor="middle" fill="rgba(247,236,228,.6)" font-family="Segoe UI" font-weight="700" font-size="12" letter-spacing="1.2">5,400 KM APART</text></svg>
+<div class="stat"><div><b>48 days</b>streak</div><div><b>2 of 2</b>answered</div><div><b>Fri 8pm</b>game night</div></div></div><div class="bars"><i class="on"></i><i class="on"></i><i class="cur"></i><i class=""></i></div><div class="logo brand"><svg class="mark" width="44" height="27" style="color:#fff"><use href="#m"/></svg>moments</div>
+<div class="sheet"><span class="k">3 of 4 · Long distance</span><h1>Close,<br><em>however far.</em></h1><p class="sub">Their time, their mood, your streak. Always one glance away.</p>
+<div class="cta">Get started</div><div class="signin">Already have an account? <b>Sign in</b></div></div><div class="home"></div></div>
+<div class="note"><b>Motion:</b> the clocks tick live; the plane flies the arc and draws the coral trail.</div></div><div class="arrow">›</div><div class="col"><div class="label"><b>4</b> · Daily question</div>
+<div class="phone S SD light"><div class="island"></div><div class="sb"><span>9:41</span><span class="ic"><svg width="70" height="14"><use href="#sig"/></svg></span></div>
+<div class="top"><div class="day">Today’s question</div><div class="qq">What’s a tiny thing I do that you secretly love?</div><div class="ans"><div class="b her"><span class="blur">The way you hum when you cook dinner</span><span class="lk"><svg width="14" height="14" style="color:#fff"><use href="#lock"/></svg></span></div><div class="b me">When you send me songs<span class="caret"></span></div></div></div><div class="bars"><i class="on"></i><i class="on"></i><i class="on"></i><i class="cur"></i></div><div class="logo brand"><svg class="mark" width="44" height="27" style="color:#fff"><use href="#m"/></svg>moments</div>
+<div class="sheet"><span class="k">4 of 4 · Daily question</span><h1>A question a day,<br><em>just for you two.</em></h1><p class="sub">Answer to see theirs. Plus games, albums and streaks.</p>
+<div class="cta">Get started</div><div class="signin">Already have an account? <b>Sign in</b></div></div><div class="home"></div></div>
+<div class="note"><b>Motion:</b> your answer types itself; their bubble stays locked. Tap to start.</div></div></body></html>

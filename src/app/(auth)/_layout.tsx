@@ -1,10 +1,19 @@
+import { useFonts } from 'expo-font';
 import { Redirect, Stack } from 'expo-router';
 import { Platform, StyleSheet, View } from 'react-native';
 
-import { useTheme } from '@/hooks/useTheme';
+import { LAUNCH_COLORS } from '@/constants/design-system';
+import { ThemeOverride } from '@/hooks/useTheme';
 
+/**
+ * The signed-out screens, all in the welcome's colours (deep wine, ivory, coral) whatever
+ * theme is saved: ThemeOverride makes every useTheme() inside read LAUNCH_COLORS.
+ */
 export default function AuthLayout() {
-  const { colors } = useTheme();
+  const colors = LAUNCH_COLORS;
+  // The welcome's rounded font, for the titles on every sign-in screen (OnboardingStepScreen,
+  // GetStartedAuth). Text shows in the system font for the moment it takes to load.
+  useFonts({ WelcomeRounded: require('@/assets/branding/moments-heart-loop/source/Nunito-ExtraBold.ttf') });
   // Settings › Developer › Preview sign-in screens: the "Exit preview" pill is DevPreviewExit, at the root.
 
   if (Platform.OS === 'web') {
@@ -12,6 +21,7 @@ export default function AuthLayout() {
   }
 
   return (
+    <ThemeOverride.Provider value={colors}>
     <View style={styles.flex}>
       <Stack
         screenOptions={{
@@ -43,6 +53,7 @@ export default function AuthLayout() {
         <Stack.Screen name="reset-password" />
       </Stack>
     </View>
+    </ThemeOverride.Provider>
   );
 }
 

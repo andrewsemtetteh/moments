@@ -387,12 +387,14 @@ export function primaryButtonEdge(colors: { text: string; boldBorder?: boolean; 
  * when something's wrong.
  */
 export function fieldOutline(
-  colors: { text: string; accent: string; error: string },
+  colors: { text: string; accent: string; error: string; softFields?: boolean },
   state: { focused?: boolean; error?: boolean } = {},
 ) {
+  // Filled fields (the sign-in screens): no line at rest, only while typing or wrong.
+  const rest = colors.softFields ? 'transparent' : colors.text;
   return {
     borderWidth: 2,
-    borderColor: state.error ? colors.error : state.focused ? colors.accent : colors.text,
+    borderColor: state.error ? colors.error : state.focused ? colors.accent : rest,
   };
 }
 

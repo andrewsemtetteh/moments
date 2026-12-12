@@ -3,6 +3,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { Alert, Pressable, StyleSheet, Text } from 'react-native';
 
+import { AuthBadge } from '@/components/auth/AuthBadge';
 import { AuthTextField } from '@/components/auth/AuthTextField';
 import { OnboardingStepScreen } from '@/components/onboarding/OnboardingStepScreen';
 import { useTheme } from '@/hooks/useTheme';
@@ -58,7 +59,9 @@ export default function ForgotPasswordScreen() {
 
   return (
     <OnboardingStepScreen
-      title="Reset password"
+      art={<AuthBadge icon="key" />}
+      title="Reset"
+      titleAccent="password."
       subtitle="Enter your email and we’ll send a 6-digit code to verify it’s you."
       centered
       primaryLabel={loading ? 'Sending…' : 'Send code'}
@@ -98,5 +101,5 @@ export default function ForgotPasswordScreen() {
 
 const styles = StyleSheet.create({
   fieldError: { fontSize: 13, marginTop: -6 },
-  suggestion: { fontWeight: '800', textDecorationLine: 'underline' },
+  suggestion: { fontWeight: '800' },
 });

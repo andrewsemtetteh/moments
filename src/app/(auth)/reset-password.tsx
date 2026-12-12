@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { Alert, StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 
+import { AuthBadge } from '@/components/auth/AuthBadge';
 import { PasswordInput } from '@/components/auth/PasswordInput';
 import { useEnterApp } from '@/components/auth/useEnterApp';
 import { OnboardingStepScreen } from '@/components/onboarding/OnboardingStepScreen';
@@ -59,7 +60,9 @@ export default function ResetPasswordScreen() {
 
   return (
     <OnboardingStepScreen
-      title="Choose a new password"
+      art={<AuthBadge icon="lock" />}
+      title="Choose a"
+      titleAccent="new password."
       subtitle="Use at least 8 characters. You’ll sign in with it from now on."
       centered
       primaryLabel={loading ? 'Saving…' : 'Update password'}

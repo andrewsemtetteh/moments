@@ -1,442 +1,663 @@
 import * as Haptics from '@/lib/haptics';
+import { Image } from 'expo-image';
+import { useFonts } from 'expo-font';
 import { useRouter } from 'expo-router';
-import { useEffect, useRef, useState } from 'react';
-import { Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
-import { CONTENT_MAX_WIDTH } from '@/lib/layout';
-import { Gesture, GestureDetector } from 'react-native-gesture-handler';
-import Animated, { Easing, runOnJS, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { StatusBar } from 'expo-status-bar';
-import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
-import LottieView from 'lottie-react-native';
-import Svg, { Path } from 'react-native-svg';
+import { useCallback, useEffect, useMemo, useState, type ReactElement } from 'react';
+import { Pressable, StyleSheet, Text, View, useWindowDimensions, type LayoutChangeEvent } from 'react-native';
+import { Gesture, GestureDetector } from 'react-native-gesture-handler';
+import Animated, {
+  Easing,
+  runOnJS,
+  useAnimatedStyle,
+  useReducedMotion,
+  useSharedValue,
+  withDelay,
+  withSpring,
+  withTiming,
+  type SharedValue,
+} from 'react-native-reanimated';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { colorWithAlpha, primaryButtonEdge } from '@/components/ui/primitives';
-import { Radius, Spacing } from '@/constants/design-system';
-import { useTheme } from '@/hooks/useTheme';
-// Used by the commented-out dev previews:
-// import { useAuthStore } from '@/stores';
-// import { designPass } from '@/lib/onboarding-v2';
+// import { HeartLoopLockup } from '@/components/ui/HeartLoopMark';
+import { HeartLoopMark } from '@/components/ui/HeartLoopMark';
+import { PlayfulWelcomeArt } from '@/components/welcome/PlayfulWelcomeArt';
+import { Icon } from '@/components/ui/Icon';
+import { CONTENT_MAX_WIDTH } from '@/lib/layout';
+import { LAUNCH } from '@/lib/launch-palette';
 
-// All three free under the Lottie Simple License (commercial use permitted,
-// attribution optional) via LottieFiles: "Couple sharing and caring love" by
-// Abdul Latif, "Cosy Autumn couple with falling leaves" by Lisa Paton, and
-// "Marriage Couple hugging" by Boltbite — all three in the same flat 2D
-// vector illustration style, and all three about couples rather than any one
-// of them being an off-brand icon or 3D render.
-const SLIDES = [
+/*
+ * Welcome: a three-slide carousel on a flat deep wine page (the same as the launch
+ * splash, lib/launch-palette; no gradients). Story bars sit at the top; Get started /
+ * Sign in at the bottom. Between them each slide is one column, its headline and line of
+ * text above or below its picture, so the text always shows in full and only the picture
+ * gives way on smaller screens:
+ *   1. A space just for you two  (the photo runs edge to edge, up under the story bars
+ *                                 to the top of the screen, with a shared moment on it)
+ *   2. Keep the spark playful    (the fanned game cards, then text)
+ *   3. Your everyday, together   (a shared moment)
+ * Slides cross-fade and slide the way you're going; swipe, or tap like a story (left third
+ * back, the rest forward); the story bars fill as each slide plays.
+ *
+ * The previous design (Lottie illustrations) is kept in
+ * src/components/old-designs/WelcomeLottieCarousel.tsx.
+ */
+
+const INK = '#2B1B16';
+const TEXT = LAUNCH.text;
+const TEXT_SOFT = LAUNCH.textSoft;
+const CORAL = '#FF4D6D';
+/** The button's coral (a touch deeper than the logo's, as in the designs). */
+const BUTTON = '#F94A60';
+
+const SLIDE_MS = 5200;
+/** The first slide is the one that has to sell it, so it stays up longer. */
+const FIRST_SLIDE_MS = 7000;
+const slideMs = (i: number) => (i === 0 ? FIRST_SLIDE_MS : SLIDE_MS);
+const FADE_MS = 420;
+const SWIPE = 48;
+const BASE_WIDTH = 390;
+/** The slide whose photo runs full bleed, up under the story bars. */
+const FULL_BLEED = 0;
+
+const PHOTOS = {
+  sunset: require('@/assets/images/welcome/moment-sunset.jpg'),
+  piggyback: require('@/assets/images/welcome/space-beach-piggyback.jpg'),
+  her: require('@/assets/images/welcome/memory-holding-hands.jpg'),
+};
+
+type Slide = {
+  title: [string, string];
+  /** The end of the second line set in coral, if any. */
+  accent?: string;
+  body: string;
+  /** Text above the picture (otherwise below it). */
+  copyFirst?: boolean;
+  /** The lead slide: a bigger headline. */
+  hero?: boolean;
+  Art: (p: SlideProps) => ReactElement;
+};
+
+const SLIDES: Slide[] = [
   {
-    kind: 'lottie' as const,
-    animation: require('@/assets/lottie/couple-together.json'),
-    title: ['Stay close on ', 'busy days', '.'],
-    body: 'Share a moment and stay part of each other’s day.',
-    // Native 1:1 art fills the box edge-to-edge, unlike the others' framing
-    // with breathing room — scaled down slightly so it doesn't read oversized.
-    scale: 0.86,
+    title: ['A space just', 'for you two.'],
+    accent: 'you two.',
+    body: 'Share the everyday.\nMake time for each other.',
+    hero: true,
+    Art: StorySlide,
   },
   {
-    kind: 'lottie' as const,
-    animation: require('@/assets/lottie/couple-daily.json'),
-    title: ['Go ', 'deeper', ' than small talk.'],
-    body: 'A question a day, cards and games that spark real conversations.',
-    scale: 1,
+    title: ['Keep the spark', 'playful.'],
+    body: 'Couples games, daily questions and a little friendly competition.',
+    Art: GamesSlide,
   },
   {
-    kind: 'lottie' as const,
-    animation: require('@/assets/lottie/couple-hug.json'),
-    title: ['A space just for ', 'you two', '.'],
-    body: 'Photos, chats and memories, private and in one place.',
-    scale: 1,
+    title: ['Your everyday,', 'together.'],
+    body: 'Moments, questions and play. Just between you two.',
+    Art: MomentSlide,
   },
 ];
 
-const SLIDE_DURATION_MS = 5000;
-const FADE_DURATION_MS = 420;
-const SWIPE_THRESHOLD = 48;
-const ARC_HEIGHT = 36;
-// Baseline width (standard iPhone portrait) that the type scale was tuned
-// against — smaller/larger devices scale proportionally from here.
-const BASE_WIDTH = 390;
+type Stage = { w: number; h: number };
+/**
+ * fit: preview size relative to a 390 x 844 phone, so text and graphics scale with it.
+ * bleed: the page's side padding, for previews that run out to the screen edges.
+ * rise: how far the slide area sits below the top of the screen (for a photo that runs
+ * up to it). below: the gap between the picture and the text under it.
+ */
+type SlideProps = {
+  active: boolean;
+  reduce: boolean;
+  stage: Stage;
+  fit: number;
+  bleed: number;
+  rise: number;
+  below: number;
+  fontFamily?: string;
+};
 
-function StoryBars({ count, active, color }: { count: number; active: number; color: string }) {
+export default function AuthWelcomeScreen() {
+  const router = useRouter();
+  const insets = useSafeAreaInsets();
+  const { width: screenW, height: screenH } = useWindowDimensions();
+  const [roundedFontLoaded] = useFonts({
+    WelcomeRounded: require('@/assets/branding/moments-heart-loop/source/Nunito-ExtraBold.ttf'),
+  });
+  const roundedFont = roundedFontLoaded ? 'WelcomeRounded' : undefined;
+  // Falls back to a phone width when the window isn't measured yet (web's first render).
+  const width = Math.min(screenW || BASE_WIDTH, CONTENT_MAX_WIDTH);
+  const reduce = useReducedMotion();
+
+  const [active, setActive] = useState(0);
+  // One opacity per slide, all mounted, cross-faded in opposite directions.
+  const o0 = useSharedValue(1);
+  const o1 = useSharedValue(0);
+  const o2 = useSharedValue(0);
+  const opacities = useMemo(() => [o0, o1, o2], [o0, o1, o2]);
+  // And one sideways offset, so slides travel the way you're going.
+  const x0 = useSharedValue(0);
+  const x1 = useSharedValue(0);
+  const x2 = useSharedValue(0);
+  const offsets = useMemo(() => [x0, x1, x2], [x0, x1, x2]);
+  const f0 = useAnimatedStyle(() => ({
+    opacity: o0.value,
+    transform: [{ translateX: x0.value }],
+  }));
+  const f1 = useAnimatedStyle(() => ({
+    opacity: o1.value,
+    transform: [{ translateX: x1.value }],
+  }));
+  const f2 = useAnimatedStyle(() => ({
+    opacity: o2.value,
+    transform: [{ translateX: x2.value }],
+  }));
+  const fades = [f0, f1, f2];
+
+  // Shared values are updated by events, using the React Compiler-compatible setters.
+  const activeSlide = useSharedValue(0);
+  const goTo = useCallback(
+    (next: number, dir: 1 | -1) => {
+      const i = activeSlide.get();
+      if (next === i) return;
+      activeSlide.set(next);
+      const travel = reduce ? 0 : 28;
+      opacities[i].set(withTiming(0, { duration: FADE_MS }));
+      offsets[i].set(
+        withTiming(-dir * travel, {
+          duration: FADE_MS,
+          easing: Easing.in(Easing.quad),
+        }),
+      );
+      opacities[next].set(withTiming(1, { duration: FADE_MS }));
+      offsets[next].set(dir * travel);
+      offsets[next].set(
+        withTiming(0, {
+          duration: FADE_MS + 160,
+          easing: Easing.out(Easing.cubic),
+        }),
+      );
+      setActive(next);
+    },
+    [activeSlide, offsets, opacities, reduce],
+  );
+
+  // Auto-advance; keyed on the slide so a swipe or tap restarts the countdown.
+  useEffect(() => {
+    const t = setTimeout(() => goTo((active + 1) % SLIDES.length, 1), slideMs(active));
+    return () => clearTimeout(t);
+  }, [active, goTo]);
+
+  const step = useCallback(
+    (dir: 1 | -1) => {
+      void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+      goTo((activeSlide.get() + dir + SLIDES.length) % SLIDES.length, dir);
+    },
+    [activeSlide, goTo],
+  );
+  // Only a real horizontal drag claims the gesture, so taps on the buttons pass through.
+  const swipe = Gesture.Pan()
+    .activeOffsetX([-20, 20])
+    .onEnd((e) => {
+      if (e.translationX < -SWIPE) runOnJS(step)(1);
+      else if (e.translationX > SWIPE) runOnJS(step)(-1);
+    });
+
+  const getStarted = () => {
+    void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    router.push('/(auth)/get-started');
+  };
+  const signIn = () => router.push('/(auth)/login');
+
+  // Full-width column (stretching is what renders right on web's first paint too); on wide
+  // screens the side padding grows so the content stays a phone-width column.
+  const sidePad = Math.max(22, ((screenW || BASE_WIDTH) - CONTENT_MAX_WIDTH) / 2 + 22);
+  // Text scale from both the width and the usable height, so small or short phones get
+  // smaller type and the pictures keep some room; big phones and tablets stop at 1.12.
+  const usableH = (screenH || 844) - insets.top - insets.bottom;
+  const type = Math.min(Math.max(Math.min(width / BASE_WIDTH, usableH / 760), 0.8), 1.12);
+  // Where the slide area starts, from the top of the screen (for the full-bleed photo).
+  const [stageY, setStageY] = useState(insets.top + 30);
+  const onStage = (e: LayoutChangeEvent) => {
+    const y = e.nativeEvent.layout.y;
+    setStageY((v) => (Math.abs(v - y) > 1 ? y : v));
+  };
+  // A little shadow on the bars over the full-bleed photo.
+  const overPhoto = active === FULL_BLEED;
+
+  return (
+    <View testID="welcome-screen" style={styles.screen}>
+      <StatusBar style="light" />
+      <GestureDetector gesture={swipe}>
+        <View
+          style={[
+            styles.column,
+            {
+              paddingHorizontal: sidePad,
+              paddingTop: insets.top + 6,
+              paddingBottom: insets.bottom > 0 ? Math.max(insets.bottom - 10, 8) : 10,
+            },
+          ]}
+        >
+          {/* The slides: each one a column of picture and text, cross-faded in place. */}
+          <View style={[styles.stage, { marginTop: 3 + 20 * type }]} onLayout={onStage}>
+            {SLIDES.map((slide, i) => (
+              <Animated.View
+                key={slide.title[0]}
+                testID={`welcome-slide-${i}`}
+                style={[StyleSheet.absoluteFill, fades[i]]}
+                pointerEvents="none"
+                accessibilityElementsHidden={active !== i}
+                importantForAccessibility={active === i ? 'auto' : 'no-hide-descendants'}
+              >
+                <SlideFrame slide={slide} active={active === i} reduce={reduce} type={type} bleed={sidePad} rise={stageY} fontFamily={roundedFont} />
+              </Animated.View>
+            ))}
+            {/* Story-style taps: left third back, the rest forward. */}
+            <View style={[StyleSheet.absoluteFill, styles.taps]}>
+              <Pressable style={styles.flex} onPress={() => step(-1)} accessibilityRole="button" accessibilityLabel="Previous slide" />
+              <Pressable style={styles.tapNext} onPress={() => step(1)} accessibilityRole="button" accessibilityLabel="Next slide" />
+            </View>
+          </View>
+
+          {/* Story bars on top of everything, so the full-bleed photo runs in under them. */}
+          <View style={[styles.head, { top: insets.top + 6, left: sidePad, right: sidePad }]} pointerEvents="none">
+            <StoryBars count={SLIDES.length} active={active} light={overPhoto} />
+            {/* The logo row, taken out for now (just the story bars at the top):
+            <HeartLoopLockup height={24 * Math.min(type, 1.05)} textColor={TEXT} markColor={CORAL} />
+            */}
+          </View>
+
+          <Pressable
+            onPress={getStarted}
+            accessibilityRole="button"
+            style={({ pressed }) => [
+              styles.cta,
+              {
+                height: Math.max(50, 54 * type),
+                marginTop: 52 * type,
+                opacity: pressed ? 0.9 : 1,
+              },
+            ]}
+          >
+            <Text style={[styles.ctaText, { fontSize: Math.max(18, 21 * type), fontFamily: roundedFont }]} maxFontSizeMultiplier={1.2}>
+              Get started
+            </Text>
+          </Pressable>
+          <Pressable onPress={signIn} hitSlop={8} accessibilityRole="link" style={styles.signInRow}>
+            <Text style={[styles.signIn, { fontSize: Math.max(13, 14 * type) }]} maxFontSizeMultiplier={1.3}>
+              Already have an account? <Text style={styles.signInLink}>Sign in</Text>
+            </Text>
+          </Pressable>
+        </View>
+      </GestureDetector>
+    </View>
+  );
+}
+
+/* ------------------------------------------------------------- Page parts */
+
+/**
+ * One slide: its headline and text, and its picture, stacked in a column. The text takes
+ * the height it needs; the picture fills what's left and is sized from that box.
+ */
+function SlideFrame({
+  slide,
+  active,
+  reduce,
+  type,
+  bleed,
+  rise,
+  fontFamily,
+}: {
+  slide: Slide;
+  active: boolean;
+  reduce: boolean;
+  type: number;
+  bleed: number;
+  rise: number;
+  fontFamily?: string;
+}) {
+  const [box, setBox] = useState<Stage>({ w: 0, h: 0 });
+  const onBox = (e: LayoutChangeEvent) => {
+    const { width: w, height: h } = e.nativeEvent.layout;
+    setBox((b) => (Math.abs(b.w - w) > 1 || Math.abs(b.h - h) > 1 ? { w, h } : b));
+  };
+  const fit = Math.min(Math.max(Math.min(box.w / 346, box.h / 400), 0.72), 1.25);
+  const { title, accent, body, copyFirst, hero, Art } = slide;
+  const plain = accent && title[1].endsWith(accent) ? title[1].slice(0, -accent.length) : title[1];
+  // The lead slide's headline is bigger, so it can carry the screen on its own.
+  const size = hero ? 38 : 33;
+  const gap = 22 * type;
+
+  const copy = (
+    <View style={{ gap: 8 * type }}>
+      <Text style={[styles.title, { fontSize: size * type, lineHeight: (size + 4) * type, fontFamily }]} maxFontSizeMultiplier={1.2}>
+        {title[0]}
+        {'\n'}
+        {plain}
+        {accent && plain !== title[1] ? <Text style={{ color: CORAL }}>{accent}</Text> : null}
+      </Text>
+      <Text style={[styles.body, { fontSize: 16 * type, lineHeight: 22 * type }]} maxFontSizeMultiplier={1.3}>
+        {body}
+      </Text>
+    </View>
+  );
+
+  return (
+    <View style={styles.flex}>
+      {copyFirst ? copy : null}
+      <View style={[styles.flex, copyFirst ? { marginTop: gap } : { marginBottom: gap }]} onLayout={onBox}>
+        {box.w > 0 && box.h > 0 ? (
+          <Art active={active} reduce={reduce} stage={box} fit={fit} bleed={bleed} rise={rise} below={gap} fontFamily={fontFamily} />
+        ) : null}
+      </View>
+      {copyFirst ? null : copy}
+    </View>
+  );
+}
+
+/** Story-style progress: one bar per slide, the current one filling as it plays. */
+function StoryBars({ count, active, light }: { count: number; active: number; light: boolean }) {
   const fill = useSharedValue(0);
   useEffect(() => {
-    fill.value = 0;
-    fill.value = withTiming(1, { duration: SLIDE_DURATION_MS, easing: Easing.linear });
+    fill.set(0);
+    fill.set(withTiming(1, { duration: slideMs(active), easing: Easing.linear }));
   }, [active, fill]);
   const fillStyle = useAnimatedStyle(() => ({ width: `${fill.value * 100}%` }));
+  const track = light ? 'rgba(255,255,255,0.42)' : 'rgba(255,249,244,0.2)';
+  const on = light ? '#FFFFFF' : TEXT;
   return (
     <View style={styles.bars} accessibilityRole="progressbar" accessibilityValue={{ min: 1, max: count, now: active + 1 }}>
       {Array.from({ length: count }, (_, i) => (
-        <View key={i} style={[styles.bar, { backgroundColor: colorWithAlpha(color, 0.14) }]}>
-          {i < active ? <View style={[styles.barFill, { width: '100%', backgroundColor: color }]} /> : null}
-          {i === active ? <Animated.View style={[styles.barFill, { backgroundColor: color }, fillStyle]} /> : null}
+        <View key={i} style={[styles.bar, { backgroundColor: track }, light && styles.barShadow]}>
+          {i < active ? <View style={[styles.barFill, { backgroundColor: on, width: '100%' }]} /> : null}
+          {i === active ? <Animated.View style={[styles.barFill, { backgroundColor: on }, fillStyle]} /> : null}
         </View>
       ))}
     </View>
   );
 }
 
-export default function AuthWelcomeScreen() {
-  const router = useRouter();
-  const insets = useSafeAreaInsets();
-  // The page column's width (capped on tablets / unfolded phones), live.
-  const { width: screenW, height } = useWindowDimensions();
-  const width = Math.min(screenW, CONTENT_MAX_WIDTH);
-  // Device-level appearance (AsyncStorage), loaded before sign-in too — so this
-  // follows whatever the person already picked, not a theme locked to one option.
-  const { colors } = useTheme();
+/* ---------------------------------------------------------------- 3. Moment */
 
-  const [activeIndex, setActiveIndex] = useState(0);
+// Little hearts that float up from the like button.
+const FLOATERS = [
+  { dx: -16, rise: 78, size: 15, wobble: 5 },
+  { dx: 4, rise: 104, size: 11, wobble: -6 },
+  { dx: -6, rise: 128, size: 9, wobble: 4 },
+] as const;
 
-  // One opacity per slide, all mounted simultaneously and cross-faded by
-  // animating them in opposite directions at once — the illustration (and its
-  // copy) is never fully hidden between slides, unlike an unmount/remount fade.
-  const opacity0 = useSharedValue(1);
-  const opacity1 = useSharedValue(0);
-  const opacity2 = useSharedValue(0);
-  const slideOpacities = [opacity0, opacity1, opacity2];
-  const style0 = useAnimatedStyle(() => ({ opacity: opacity0.value }));
-  const style1 = useAnimatedStyle(() => ({ opacity: opacity1.value }));
-  const style2 = useAnimatedStyle(() => ({ opacity: opacity2.value }));
-  const slideStyles = [style0, style1, style2];
-
-  const applyFade = (from: number, to: number) => {
-    slideOpacities[from].value = withTiming(0, { duration: FADE_DURATION_MS });
-    slideOpacities[to].value = withTiming(1, { duration: FADE_DURATION_MS });
-  };
-  // Takes a fixed target rather than "+1" so it's safe to call from a one-off
-  // gesture callback — the interval below instead computes its own next
-  // index from the updater's fresh `i` each tick, since a target captured
-  // once at setInterval-creation time would otherwise go stale.
-  const crossFadeTo = (next: number) => {
-    setActiveIndex((i) => {
-      if (next === i) return i;
-      applyFade(i, next);
-      return next;
-    });
-  };
-  const goNext = () => crossFadeTo((activeIndex + 1) % SLIDES.length);
-  const goPrev = () => crossFadeTo((activeIndex - 1 + SLIDES.length) % SLIDES.length);
-
-  // Auto-advance. Keyed on activeIndex (not just mount) so it restarts its
-  // countdown from zero on every change — including a manual swipe — instead
-  // of a timer tick already mid-flight immediately undoing that swipe. Ref
-  // access stays inside this effect rather than in goNext/goPrev/the gesture
-  // handlers below, since those are read during render to build the gesture.
-  const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+function MomentSlide({ active, reduce, fit }: SlideProps) {
+  const rise = useSharedValue(1);
+  const pop = useSharedValue(1);
+  const burst = useSharedValue(1);
   useEffect(() => {
-    timerRef.current = setInterval(() => {
-      setActiveIndex((i) => {
-        const next = (i + 1) % SLIDES.length;
-        applyFade(i, next);
-        return next;
-      });
-    }, SLIDE_DURATION_MS);
-    return () => {
-      if (timerRef.current) clearInterval(timerRef.current);
-    };
-    // slideOpacities holds stable shared-value refs — safe to omit from deps.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [activeIndex]);
-
-  const handleSwipeNext = () => {
-    void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    goNext();
-  };
-  const handleSwipePrev = () => {
-    void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    goPrev();
-  };
-
-  // Only claims the gesture past a real horizontal drag, so taps on the "Get
-  // started" button underneath still reach it untouched.
-  const swipe = Gesture.Pan()
-    .activeOffsetX([-20, 20])
-    .onEnd((e) => {
-      if (e.translationX < -SWIPE_THRESHOLD) runOnJS(handleSwipeNext)();
-      else if (e.translationX > SWIPE_THRESHOLD) runOnJS(handleSwipePrev)();
-    });
-
-  const handleGetStarted = () => {
-    void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    router.push('/(auth)/get-started');
-  };
-
-  /* Dev-only previews (their buttons are commented out below):
-  // Dev-only escape hatch to look at the tab screens without a real sign-in —
-  // `__DEV__` is a compile-time constant, so this branch (and the button
-  // below) is stripped out of release/production bundles entirely, not just
-  // hidden. No real session exists afterward, so anything that needs actual
-  // user/relationship data (most of the app) will sit empty or error — this
-  // is for eyeballing layout only, never a real account.
-  const handleDevPreview = () => {
-    if (!__DEV__) return;
-    void Haptics.selectionAsync();
-    useAuthStore.setState({ session: true, isLoading: false });
-    router.replace('/(tabs)/home');
-  };
-
-  // Dev-only: tap through sign-up and the whole onboarding without an account.
-  const handleDesignPass = () => {
-    if (!__DEV__) return;
-    void Haptics.selectionAsync();
-    designPass.on = true;
-    router.push('/(auth)/get-started');
-  };
-  */
-
-  const bottomInset = Math.max(insets.bottom, Spacing.lg);
-
-  const contentOpacity = useSharedValue(0);
-  const contentY = useSharedValue(14);
-
-  useEffect(() => {
-    contentOpacity.value = withTiming(1, { duration: 480 });
-    contentY.value = withTiming(0, { duration: 520 });
-  }, [contentOpacity, contentY]);
-
-  const contentStyle = useAnimatedStyle(() => ({
-    opacity: contentOpacity.value,
-    transform: [{ translateY: contentY.value }],
+    if (!active || reduce) return;
+    rise.set(0);
+    rise.set(withTiming(1, { duration: 520, easing: Easing.out(Easing.cubic) }));
+    pop.set(0.6);
+    pop.set(withDelay(800, withSpring(1, { damping: 7, stiffness: 220 })));
+    burst.set(0);
+    burst.set(withDelay(820, withTiming(1, { duration: 1300, easing: Easing.out(Easing.quad) })));
+  }, [active, reduce, rise, pop, burst]);
+  const cardStyle = useAnimatedStyle(() => ({
+    transform: [{ translateY: (1 - rise.value) * 18 }],
   }));
-
-  // Type scale follows the device's actual width/height rather than fixed
-  // pixel values, clamped so it never gets illegibly small or comically large.
-  const typeScale = Math.min(Math.max(width / BASE_WIDTH, 0.88), 1.2);
-  // Shorter than before — the longer body copy below needs the room, and the
-  // illustration no longer needs to fit entirely inside this zone (it's
-  // allowed to run low and get cropped by the arc, see illustrationLayer).
-  const illustrationZoneHeight = height * 0.5;
-  // Driven mainly by width now rather than boxed in by the zone's height —
-  // sized close to a real close-up crop (like the reference), with its lower
-  // portion intentionally bleeding behind the arc rather than shrunk to fit
-  // above it. illustrationZone clips anything that runs past its own edges.
-  const illustrationSize = Math.min(width * 1.02, 440);
-  // One shared width for every line of text AND the button below, so they
-  // all share the same left/right edge instead of each picking its own
-  // padding — capped on tablets/large screens instead of stretching edge to
-  // edge like a phone.
-  const textColumnWidth = Math.min(width - 56, 400);
-
-  // Dome bulging up into the illustration zone, filled with the text zone's own
-  // color — the "arc cut" that separates the two without a hard line. Lives
-  // entirely within the zone's own bottom edge (0 <= y <= ARC_HEIGHT), so the
-  // curve's peak at y=0 never gets clipped by the SVG's own bounds.
-  const arcPath = `M0,${ARC_HEIGHT} Q${width / 2},0 ${width},${ARC_HEIGHT} Z`;
+  const likeStyle = useAnimatedStyle(() => ({
+    transform: [{ scale: pop.value }],
+  }));
+  const t = Math.min(fit, 1.12);
 
   return (
-    <View style={[styles.screen, { backgroundColor: colors.background }]}>
-      <StatusBar style={colors.isDark ? 'light' : 'dark'} />
-      <GestureDetector gesture={swipe}>
-        <Animated.View style={[styles.content, contentStyle]}>
-          <View
-            style={[
-              styles.illustrationZone,
-              { height: illustrationZoneHeight, backgroundColor: colors.accentMuted },
-            ]}>
-            <View style={styles.illustrationCenter}>
-              {SLIDES.map((slide, i) => {
-                const size = illustrationSize * (slide.scale ?? 1);
-                return (
-                  <Animated.View
-                    key={i}
-                    style={[StyleSheet.absoluteFill, styles.illustrationLayer, slideStyles[i]]}>
-                    <LottieView
-                      source={slide.animation}
-                      autoPlay
-                      loop
-                      resizeMode="contain"
-                      style={{ width: size, height: size }}
-                    />
-                  </Animated.View>
-                );
-              })}
-            </View>
-
-            <Svg width={width} height={ARC_HEIGHT} style={styles.arc} pointerEvents="none">
-              <Path d={arcPath} fill={colors.background} />
-            </Svg>
+    <View style={styles.flex}>
+      <Animated.View style={[styles.momentCard, cardStyle]}>
+        <View style={styles.flex}>
+          <Image source={PHOTOS.sunset} style={StyleSheet.absoluteFill} contentFit="cover" />
+          <View style={[styles.chip, { height: 30 * t, borderRadius: 15 * t }]}>
+            <Image source={PHOTOS.her} style={[styles.chipAvatar, { width: 22 * t, height: 22 * t, borderRadius: 11 * t }]} contentFit="cover" />
+            <Text style={[styles.chipText, { fontSize: 13 * t }]}>Maya · just now</Text>
           </View>
-
-          <SafeAreaView style={styles.textZone} edges={['left', 'right']}>
-            <View style={[styles.textColumn, { width: textColumnWidth }]}>
-              <View style={styles.copyWrap}>
-                {SLIDES.map((slide, i) => (
-                  <Animated.View
-                    key={i}
-                    style={[StyleSheet.absoluteFill, styles.copyLayer, slideStyles[i]]}>
-                    <Text
-                      style={[
-                        styles.title,
-                        { color: colors.text, fontSize: 34 * typeScale, lineHeight: 38 * typeScale },
-                      ]}>
-                      {slide.title[0]}
-                      {/* One word in the logo's coral carries the slide's idea. */}
-                      <Text style={styles.titleAccent}>{slide.title[1]}</Text>
-                      {slide.title[2]}
-                    </Text>
-                    <Text
-                      style={[
-                        styles.body,
-                        { color: colors.textSecondary, fontSize: 16 * typeScale, lineHeight: 22 * typeScale },
-                      ]}
-                      numberOfLines={2}>
-                      {slide.body}
-                    </Text>
-                  </Animated.View>
-                ))}
-              </View>
-
-              <View style={styles.bottomCluster}>
-                {/* Story-style bars: the current one fills over the slide's time. */}
-                <StoryBars count={SLIDES.length} active={activeIndex} color={colors.text} />
-
-                <View style={{ paddingBottom: bottomInset + Spacing.sm, gap: Spacing.sm }}>
-                  <Pressable
-                    onPress={handleGetStarted}
-                    style={({ pressed }) => [
-                      styles.primaryCta,
-                      { backgroundColor: colors.accent, opacity: pressed ? 0.9 : 1 },
-                      primaryButtonEdge(colors),
-                    ]}>
-                    <Text
-                      style={[
-                        styles.primaryCtaText,
-                        { color: colors.onAccent, fontSize: 17 * typeScale },
-                      ]}>
-                      Get started
-                    </Text>
-                  </Pressable>
-
-
-                  {/* Dev-only previews, removed from the page (bring back for testing):
-                  {__DEV__ && (
-                    <Pressable
-                      onPress={handleDevPreview}
-                      hitSlop={8}
-                      style={({ pressed }) => [styles.devPreview, { opacity: pressed ? 0.6 : 1 }]}>
-                      <Text style={[styles.devPreviewText, { color: colors.textSecondary }]}>
-                        Preview UI (dev only, no sign-in)
-                      </Text>
-                    </Pressable>
-                  )}
-                  {__DEV__ && (
-                    <Pressable
-                      onPress={handleDesignPass}
-                      hitSlop={8}
-                      style={({ pressed }) => [styles.devPreview, { opacity: pressed ? 0.6 : 1 }]}>
-                      <Text style={[styles.devPreviewText, { color: colors.textSecondary }]}>
-                        Design pass: sign-up and onboarding (dev only)
-                      </Text>
-                    </Pressable>
-                  )}
-                  */}
-                </View>
-              </View>
-            </View>
-          </SafeAreaView>
-        </Animated.View>
-      </GestureDetector>
+          <View style={[styles.caption, { right: 22 + 40 * t }]}>
+            <Text style={[styles.captionText, { fontSize: 14 * t, lineHeight: 18 * t }]} numberOfLines={2}>
+              Sunset on the way home. Wish you were here
+            </Text>
+          </View>
+          {FLOATERS.map((f, i) => (
+            <FloatHeart key={i} burst={burst} {...f} />
+          ))}
+          <Animated.View style={[styles.like, { width: 40 * t, height: 40 * t, borderRadius: 20 * t }, likeStyle]}>
+            <Icon name="heart" size={20 * t} color="#FFFFFF" filled />
+          </Animated.View>
+        </View>
+      </Animated.View>
     </View>
   );
 }
 
+function FloatHeart({ burst, dx, rise, size, wobble }: { burst: SharedValue<number> } & (typeof FLOATERS)[number]) {
+  const style = useAnimatedStyle(() => {
+    const t = burst.value;
+    return {
+      opacity: t < 0.15 ? t / 0.15 : (1 - t) / 0.85,
+      transform: [{ translateX: dx * t + Math.sin(t * 7) * wobble }, { translateY: -rise * t }, { scale: 0.6 + 0.5 * t }],
+    };
+  });
+  return (
+    <Animated.View style={[styles.floater, style]}>
+      <Icon name="heart" size={size} color={CORAL} filled />
+    </Animated.View>
+  );
+}
+
+/* ----------------------------------------------------------------- 1. Space */
+
+/**
+ * A space just for you two. The photo runs edge to edge, from the top of the screen
+ * (under the story bars) down to just above the text, where the page curves up over it;
+ * a shared moment and its reaction float on it.
+ */
+function StorySlide({ active, reduce, fit, bleed, rise, below }: SlideProps) {
+  const t = Math.min(fit, 1.12);
+  const zoom = useSharedValue(1);
+  const drop = useSharedValue(1);
+  useEffect(() => {
+    if (!active || reduce) return;
+    zoom.set(1);
+    zoom.set(withTiming(1.08, { duration: SLIDE_MS + 600, easing: Easing.linear }));
+    drop.set(0);
+    drop.set(withDelay(350, withSpring(1, { damping: 14, stiffness: 160 })));
+  }, [active, reduce, zoom, drop]);
+  const photoStyle = useAnimatedStyle(() => ({
+    transform: [{ scale: zoom.value }],
+  }));
+  const notifStyle = useAnimatedStyle(() => ({
+    opacity: drop.value,
+    transform: [{ translateY: (1 - drop.value) * -22 }],
+  }));
+  const curve = Math.min(32, below + 10);
+
+  return (
+    <View style={styles.flex}>
+      <View style={[styles.bleed, { top: -rise, left: -bleed, right: -bleed, bottom: -(below - 1) }]}>
+        <Animated.View style={[StyleSheet.absoluteFill, photoStyle]}>
+          <Image source={PHOTOS.piggyback} style={StyleSheet.absoluteFill} contentFit="cover" contentPosition="center" />
+        </Animated.View>
+        <View
+          style={[
+            styles.curve,
+            {
+              height: curve,
+              borderTopLeftRadius: curve,
+              borderTopRightRadius: curve,
+            },
+          ]}
+        />
+      </View>
+      <Animated.View style={[styles.notif, { gap: 12 * t, padding: 12 * t, borderRadius: 20 * t }, notifStyle]}>
+        <View style={[styles.notifIcon, { width: 38 * t, height: 38 * t, borderRadius: 10 * t }]}>
+          <HeartLoopMark width={26 * t} color="#FFFFFF" />
+        </View>
+        <View style={styles.flex}>
+          <Text style={[styles.notifTitle, { fontSize: 14 * t }]} numberOfLines={1}>
+            Maya shared a moment
+          </Text>
+          <Text style={[styles.notifBody, { fontSize: 13.5 * t, lineHeight: 18 * t }]} numberOfLines={2}>
+            Best Sunday in ages. Same time next week?
+          </Text>
+        </View>
+        <Text style={styles.notifTime}>now</Text>
+      </Animated.View>
+      <View style={[styles.reaction, { bottom: curve + 4, height: 38 * t, borderRadius: 19 * t }]}>
+        <Icon name="heart" size={15 * t} color={CORAL} filled />
+        <Text style={[styles.reactionText, { fontSize: 14 * t }]}>You loved this</Text>
+      </View>
+    </View>
+  );
+}
+
+/* ----------------------------------------------------------------- 2. Games */
+
+function GamesSlide({ active, reduce, stage, bleed, fontFamily }: SlideProps) {
+  return <PlayfulWelcomeArt active={active} reduce={reduce} stage={stage} bleed={bleed} fontFamily={fontFamily} />;
+}
+
 const styles = StyleSheet.create({
-  screen: {
-    flex: 1,
-  },
-  content: {
-    flex: 1,
-  },
-  illustrationZone: {
-    width: '100%',
-    // The illustration is deliberately oversized and anchored low (see
-    // illustrationLayer) so it reads as a close, cropped portrait rather than
-    // a small floating figure — this clips that overflow to the zone itself
-    // instead of letting it bleed into the text below.
-    overflow: 'hidden',
-  },
-  illustrationCenter: {
-    flex: 1,
-    width: '100%',
-  },
-  illustrationLayer: {
-    alignItems: 'center',
-    // Anchored low enough that the art's own lower portion runs behind the
-    // arc and gets cropped by it — an intentional close-up, not a bug — while
-    // still clearing the curve's flat baseline so nothing floats above it.
-    justifyContent: 'flex-end',
-    paddingBottom: ARC_HEIGHT * 0.3,
-  },
-  arc: {
+  screen: { flex: 1, overflow: 'hidden', backgroundColor: LAUNCH.bg },
+  column: { flex: 1 },
+  flex: { flex: 1 },
+  stage: { flex: 1 },
+
+  head: { position: 'absolute' },
+  bars: { flexDirection: 'row', gap: 5 },
+  bar: { flex: 1, height: 3, borderRadius: 2, overflow: 'hidden' },
+  barShadow: { boxShadow: '0px 1px 4px rgba(0,0,0,0.32)' },
+  barFill: {
     position: 'absolute',
     left: 0,
+    top: 0,
     bottom: 0,
+    borderRadius: 2,
   },
-  // Centers its one child (textColumn) horizontally — the column itself
-  // carries the actual responsive width, so every line of text and the
-  // button below share one consistent edge instead of nested paddings
-  // drifting out of alignment with each other.
-  textZone: {
-    flex: 1,
+  title: { fontWeight: '800', letterSpacing: -1, color: TEXT },
+  body: { fontWeight: '400', color: TEXT_SOFT },
+  cta: {
+    borderRadius: 20,
     alignItems: 'center',
-    paddingTop: Spacing.xl,
+    justifyContent: 'center',
+    backgroundColor: BUTTON,
   },
-  textColumn: {
-    flex: 1,
-  },
-  // flex:1 gives this a height derived from the space wordmark/bottomCluster
-  // don't use — overflow:'hidden' clips rather than overlapping the dots
-  // below if a slide's copy ever runs slightly taller than that space.
-  copyWrap: {
-    flex: 1,
+  ctaText: { color: '#FFFFFF', fontWeight: '800' },
+  signInRow: { alignItems: 'center', paddingTop: 12, paddingBottom: 2 },
+  signIn: { fontWeight: '500', color: TEXT_SOFT },
+  signInLink: { fontWeight: '800', color: TEXT },
+
+  card: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    top: 0,
+    bottom: 0,
+    borderRadius: 26,
     overflow: 'hidden',
+    backgroundColor: '#1A1412',
   },
-  copyLayer: {
+
+  taps: { flexDirection: 'row' },
+  tapNext: { flex: 2 },
+
+  // 1. Moment
+  momentCard: {
+    flex: 1,
+    borderRadius: 26,
+    overflow: 'hidden',
+    backgroundColor: '#1A1412',
+  },
+  floater: { position: 'absolute', right: 24, bottom: 24 },
+  chip: {
+    position: 'absolute',
+    left: 12,
+    top: 12,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 7,
+    height: 30,
+    paddingLeft: 4,
+    paddingRight: 12,
+    borderRadius: 15,
+    backgroundColor: 'rgba(255,249,244,0.95)',
+  },
+  chipAvatar: { width: 22, height: 22, borderRadius: 11 },
+  chipText: { fontSize: 13, fontWeight: '700', color: INK },
+  caption: {
+    position: 'absolute',
+    left: 12,
+    right: 62,
+    bottom: 12,
+    paddingHorizontal: 12,
+    paddingVertical: 9,
+    borderRadius: 16,
+    borderBottomLeftRadius: 4,
+    backgroundColor: 'rgba(255,249,244,0.95)',
+  },
+  captionText: { fontSize: 14, fontWeight: '600', color: INK, lineHeight: 18 },
+  like: {
+    position: 'absolute',
+    right: 12,
+    bottom: 12,
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: CORAL,
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 12,
   },
-  // Big, heavy display type (Hinge / Headspace style), tight tracking.
-  title: {
-    fontWeight: '900',
-    letterSpacing: -1.2,
-    textAlign: 'center',
+
+
+  // 1. Space
+  bleed: {
+    position: 'absolute',
+    overflow: 'hidden',
+    backgroundColor: '#1A1412',
   },
-  // The logo's coral, the same on every theme.
-  titleAccent: { color: '#FF4D6D' },
-  body: {
-    fontWeight: '500',
-    textAlign: 'center',
+  curve: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    bottom: 0,
+    backgroundColor: LAUNCH.bg,
   },
-  // Extra paddingTop (vs. the copy's own internal gaps) keeps a clear gap
-  // above the dots even when a slide's 3-line body runs to its full length.
-  bottomCluster: {
-    width: '100%',
-    gap: Spacing.lg + 4,
-    paddingTop: Spacing.xl,
+  notif: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    top: 8,
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: 'rgba(255,255,255,0.97)',
+    boxShadow: '0px 8px 24px rgba(20,10,8,0.16)',
   },
-  bars: { flexDirection: 'row', gap: 6, alignSelf: 'center', width: 120 },
-  bar: { flex: 1, height: 4, borderRadius: 2, overflow: 'hidden' },
-  barFill: { height: '100%', borderRadius: 2 },
-  primaryCta: {
-    minHeight: 56,
-    borderRadius: Radius.pill,
+  notifIcon: {
+    backgroundColor: CORAL,
     alignItems: 'center',
     justifyContent: 'center',
-    paddingHorizontal: 24,
   },
-  primaryCtaText: {
-    fontWeight: '700',
-    letterSpacing: -0.2,
-  },
-  devPreview: {
-    alignItems: 'center',
-    paddingVertical: 6,
-  },
-  devPreviewText: {
+  notifTitle: { fontSize: 14, fontWeight: '800', color: INK },
+  notifBody: { fontSize: 13.5, fontWeight: '500', color: INK, lineHeight: 18 },
+  notifTime: {
+    alignSelf: 'flex-start',
     fontSize: 12,
     fontWeight: '600',
-    textDecorationLine: 'underline',
+    color: 'rgba(43,27,22,0.46)',
   },
+  reaction: {
+    position: 'absolute',
+    right: 0,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 7,
+    paddingHorizontal: 15,
+    backgroundColor: 'rgba(255,255,255,0.97)',
+    boxShadow: '0px 6px 18px rgba(20,10,8,0.16)',
+  },
+  reactionText: { fontSize: 14, fontWeight: '700', color: INK },
 });

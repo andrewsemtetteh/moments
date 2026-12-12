@@ -40,8 +40,7 @@ export const authLinkStyles = StyleSheet.create({
     lineHeight: 20,
   },
   legalLink: {
-    textDecorationLine: 'underline',
-    fontWeight: '500',
+    fontWeight: '700',
   },
   inlineLink: {
     fontWeight: '700',

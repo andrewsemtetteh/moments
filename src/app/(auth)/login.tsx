@@ -3,8 +3,8 @@ import { useRouter } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { Alert, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 
+import { AuthBadge } from '@/components/auth/AuthBadge';
 import { AuthChoiceButton } from '@/components/auth/AuthChoiceButton';
-import { AuthLegalLinks } from '@/components/auth/AuthLegalLinks';
 import { AuthTextField } from '@/components/auth/AuthTextField';
 import { OtpCodeInput } from '@/components/auth/OtpCodeInput';
 import { useEnterApp } from '@/components/auth/useEnterApp';
@@ -12,6 +12,7 @@ import { AppleIcon, GoogleIcon } from '@/components/auth/OAuthBrandIcon';
 import { PasswordInput } from '@/components/auth/PasswordInput';
 import { useSocialSignIn } from '@/components/auth/useSocialSignIn';
 import { OnboardingStepScreen } from '@/components/onboarding/OnboardingStepScreen';
+import { DrawnHeartLoop } from '@/components/ui/HeartLoopMark';
 import { separatorColor } from '@/components/ui/primitives';
 import { useTheme } from '@/hooks/useTheme';
 import { formatAuthError } from '@/lib/auth-errors';
@@ -35,9 +36,9 @@ const SECOND_FACTOR_COPY: Record<SecondFactor, { title: string; subtitle: string
 };
 
 /**
- * Sign in, in the onboarding style (same frame as the email sign-up and
- * verify pages): Apple / Google first, then email and password, with the
- * Sign in button over the keyboard.
+ * Sign in, in the welcome's colours (the auth layout's wine): the heart-loop logo drawing
+ * itself, "Welcome back.", Apple / Google first (white pills), then email and password, with
+ * the Sign in button over the keyboard.
  */
 export default function LoginScreen() {
   const router = useRouter();
@@ -206,6 +207,7 @@ export default function LoginScreen() {
     const copy = SECOND_FACTOR_COPY[factor];
     return (
       <OnboardingStepScreen
+        art={<AuthBadge icon="lock" />}
         title={copy.title}
         subtitle={copy.subtitle}
         centered
@@ -242,9 +244,12 @@ export default function LoginScreen() {
 
   return (
     <OnboardingStepScreen
-      title="Welcome back"
-      subtitle="Sign in to your space."
+      art={<DrawnHeartLoop width={120} />}
+      title="Welcome back."
+      subtitle="Your space missed you."
       centered
+      // Sign in sits right under "Forgot password?"; "New here?" stays at the bottom.
+      primaryInline
       primaryLabel={loading ? 'Signing in…' : 'Sign in'}
       onPrimary={() => void handleLogin()}
       primaryDisabled={!email || !password || !prefsLoaded || social.busy}
@@ -259,15 +264,16 @@ export default function LoginScreen() {
       <View style={styles.social}>
         {showApple ? (
           <AuthChoiceButton
-            variant="filled"
+            variant="white"
             label="Continue with Apple"
-            icon={<AppleIcon size={20} color={colors.background} />}
+            icon={<AppleIcon size={20} color="#000000" />}
             onPress={() => void social.start('apple')}
             loading={social.loadingProvider === 'apple'}
             disabled={social.busy || loading}
           />
         ) : null}
         <AuthChoiceButton
+          variant="white"
           label="Continue with Google"
           icon={<GoogleIcon size={18} />}
           onPress={() => void social.start('google')}
@@ -318,7 +324,6 @@ export default function LoginScreen() {
         </Pressable>
       </View>
 
-      <AuthLegalLinks prefix="By signing in you agree to our" style={styles.legal} />
     </OnboardingStepScreen>
   );
 }
@@ -331,6 +336,5 @@ const styles = StyleSheet.create({
   fieldError: { fontSize: 13, marginTop: -6 },
   // Just "Forgot password?" now, on the right (no "Remember me": you stay signed in).
   optionsRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end' },
-  forgot: { fontSize: 14, fontWeight: '800', textDecorationLine: 'underline' },
-  legal: { marginTop: 4 },
+  forgot: { fontSize: 14, fontWeight: '800' },
 });

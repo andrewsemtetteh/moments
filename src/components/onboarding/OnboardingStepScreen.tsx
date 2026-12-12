@@ -43,8 +43,12 @@ const FOOTER_GAP = 14;
  */
 export function OnboardingStepScreen({
   step,
+  progress: progressOverride,
   title,
+  titleAccent,
   subtitle,
+  subtitleEmphasis,
+  primaryInline = false,
   art,
   centered = false,
   primaryLabel,
@@ -69,7 +73,15 @@ export function OnboardingStepScreen({
   fill?: boolean;
   /** The onboarding step (draws the progress bar). Account screens leave it out. */
   step?: OnboardingStep;
+  /** A progress bar for screens that aren't onboarding steps (email sign-up: 1 of 3 …), 0 to 1. */
+  progress?: number;
   title: string;
+  /** A second line for the title, in the highlight colour ("What's your / email?"). */
+  titleAccent?: string;
+  /** A last line for the subtitle, in bold text colour (the email a code went to). */
+  subtitleEmphasis?: string;
+  /** The main button right under the content (Log in) instead of pinned at the bottom. */
+  primaryInline?: boolean;
   subtitle?: string;
   /** Illustration above the title. */
   art?: ReactNode;
@@ -102,7 +114,31 @@ export function OnboardingStepScreen({
         }
       : null;
   const back = onBack === undefined ? defaultBack : onBack;
-  const progress = step ? stepProgress(step) : null;
+  const progress = progressOverride ?? (step ? stepProgress(step) : null);
+  // The sign-in screens (softFields): a round back button, the welcome's rounded font for the
+  // title, and the email sign-up's three steps as three segments.
+  const soft = !!colors.softFields;
+  const segments = soft && progressOverride != null ? 3 : 0;
+
+  const primaryButton = (
+    <Pressable
+      onPress={onPrimary}
+      disabled={primaryDisabled || busy}
+      accessibilityRole="button"
+      style={({ pressed }) => [
+        styles.primary,
+        { backgroundColor: colors.accent, opacity: primaryDisabled ? 0.4 : pressed ? 0.85 : 1 },
+        primaryButtonEdge(colors),
+      ]}>
+      {busy ? (
+        <ActivityIndicator color={colors.onAccent} />
+      ) : (
+        <Text style={[styles.primaryText, { color: colors.onAccent }]} numberOfLines={1} adjustsFontSizeToFit maxFontSizeMultiplier={1.3}>
+          {primaryLabel}
+        </Text>
+      )}
+    </Pressable>
+  );
   const keyboardOpen = useKeyboardOpen();
   const scrollRef = useRef<ScrollView>(null);
   // The "more below" pill: shown while the content runs past the screen, gone once they scroll.
@@ -140,13 +176,27 @@ export function OnboardingStepScreen({
                 (no arrow, no progress), there's no bar at all: an empty one read as a header
                 the page slid under. */}
             {back || progress != null ? (
-            <Pressable onPress={Keyboard.dismiss} accessible={false} style={[styles.top, !back && styles.topNoBack]}>
+            <Pressable onPress={Keyboard.dismiss} accessible={false} style={[styles.top, !back && styles.topNoBack, soft && styles.column]}>
               {back ? (
-                <Pressable onPress={back} hitSlop={10} accessibilityRole="button" accessibilityLabel="Back" style={styles.back}>
-                  <Icon name="chevronLeft" size={28} color={colors.text} />
+                <Pressable
+                  onPress={back}
+                  hitSlop={10}
+                  accessibilityRole="button"
+                  accessibilityLabel="Back"
+                  style={[styles.back, soft && { borderRadius: 22, backgroundColor: colors.surface }]}>
+                  <Icon name="chevronLeft" size={soft ? 22 : 28} color={colors.text} />
                 </Pressable>
               ) : null}
-              {progress != null ? (
+              {segments > 0 && progress != null ? (
+                <View style={[styles.segments, !back && styles.trackNoBack]}>
+                  {Array.from({ length: segments }, (_, i) => (
+                    <View
+                      key={i}
+                      style={[styles.segment, { backgroundColor: (i + 1) / segments <= progress + 0.001 ? colors.highlight : trackColor(colors) }]}
+                    />
+                  ))}
+                </View>
+              ) : progress != null ? (
                 <View style={[styles.track, !back && styles.trackNoBack, { backgroundColor: trackColor(colors) }]}>
                   <View style={[styles.fill, { width: `${Math.round(progress * 100)}%`, backgroundColor: colors.accent }]} />
                 </View>
@@ -174,7 +224,7 @@ export function OnboardingStepScreen({
               keyboardDismissMode="interactive"
               // While typing, everything moves up under the header (centring
               // would leave the fields behind the keyboard).
-              contentContainerStyle={[styles.body, centered && !keyboardOpen && styles.bodyCentered, fill && styles.bodyFill]}
+              contentContainerStyle={[styles.body, soft && styles.column, centered && !keyboardOpen && styles.bodyCentered, fill && styles.bodyFill]}
               keyboardShouldPersistTaps="handled"
               showsVerticalScrollIndicator={false}>
               {art && !keyboardOpen ? (
@@ -186,15 +236,29 @@ export function OnboardingStepScreen({
               <Animated.Text
                 entering={FadeInDown.delay(60).duration(380)}
                 layout={LinearTransition.duration(220)}
-                style={[styles.title, { color: colors.text }, (centered || !!art) && styles.textCenter]}>
+                maxFontSizeMultiplier={1.3}
+                style={[styles.title, { color: colors.text }, soft && styles.titleRounded, (centered || !!art) && styles.textCenter]}>
                 {title}
+                {titleAccent ? (
+                  <>
+                    {'\n'}
+                    <Text style={{ color: colors.highlightText }}>{titleAccent}</Text>
+                  </>
+                ) : null}
               </Animated.Text>
               {subtitle ? (
                 <Animated.Text
                   entering={FadeInDown.delay(110).duration(380)}
                   layout={LinearTransition.duration(220)}
+                  maxFontSizeMultiplier={1.4}
                   style={[styles.subtitle, { color: colors.textSecondary }, (centered || !!art) && styles.textCenter]}>
                   {subtitle}
+                  {subtitleEmphasis ? (
+                    <>
+                      {'\n'}
+                      <Text style={[styles.subtitleEmphasis, { color: colors.text }]}>{subtitleEmphasis}</Text>
+                    </>
+                  ) : null}
                 </Animated.Text>
               ) : null}
               <Animated.View
@@ -202,6 +266,7 @@ export function OnboardingStepScreen({
                 layout={LinearTransition.duration(220)}
                 style={[styles.content, fill && styles.flex]}>
                 {children}
+                {primaryInline ? <View style={styles.inlinePrimary}>{primaryButton}</View> : null}
               </Animated.View>
             </ScrollView>
               {showHint ? (
@@ -225,22 +290,8 @@ export function OnboardingStepScreen({
               ) : null}
             </View>
 
-            <View style={[styles.footer, { paddingBottom: keyboardOpen ? FOOTER_GAP : insets.bottom + FOOTER_GAP }]}>
-              <Pressable
-                onPress={onPrimary}
-                disabled={primaryDisabled || busy}
-                accessibilityRole="button"
-                style={({ pressed }) => [
-                  styles.primary,
-                  { backgroundColor: colors.accent, opacity: primaryDisabled ? 0.4 : pressed ? 0.85 : 1 },
-                  primaryButtonEdge(colors),
-                ]}>
-                {busy ? (
-                  <ActivityIndicator color={colors.onAccent} />
-                ) : (
-                  <Text style={[styles.primaryText, { color: colors.onAccent }]}>{primaryLabel}</Text>
-                )}
-              </Pressable>
+            <View style={[styles.footer, soft && styles.column, { paddingBottom: keyboardOpen ? FOOTER_GAP : insets.bottom + FOOTER_GAP }]}>
+              {primaryInline ? null : primaryButton}
               {secondaryLabel && onSecondary && !keyboardOpen ? (
                 <Pressable onPress={onSecondary} disabled={busy} hitSlop={6} accessibilityRole="button" style={styles.secondary}>
                   <Text style={[styles.secondaryText, { color: colors.textSecondary }]}>
@@ -248,7 +299,8 @@ export function OnboardingStepScreen({
                     {secondaryAction ? (
                       <>
                         {' '}
-                        <Text style={[styles.secondaryAction, { color: colors.text }]}>{secondaryAction}</Text>
+                        {/* No underline on the sign-in screens (softFields), just bold. */}
+                        <Text style={[styles.secondaryAction, colors.softFields && styles.noUnderline, { color: colors.text }]}>{secondaryAction}</Text>
                       </>
                     ) : null}
                   </Text>
@@ -273,6 +325,14 @@ const styles = StyleSheet.create({
   trackNoBack: { marginRight: 0 },
   track: { flex: 1, height: 6, borderRadius: 3, overflow: 'hidden', marginRight: 10 },
   fill: { height: '100%', borderRadius: 3 },
+  segments: { flex: 1, flexDirection: 'row', gap: 6, marginRight: 54 },
+  segment: { flex: 1, height: 4, borderRadius: 2 },
+  // Loaded by the auth layout (the welcome's Nunito ExtraBold).
+  titleRounded: { fontFamily: 'WelcomeRounded', fontWeight: '800', letterSpacing: -0.4, fontSize: 34, lineHeight: 38 },
+  subtitleEmphasis: { fontWeight: '700' },
+  inlinePrimary: { marginTop: 8 },
+  // The sign-in screens stay a phone-width column on tablets.
+  column: { width: '100%', maxWidth: 480, alignSelf: 'center' },
   body: { paddingHorizontal: 24, paddingTop: 10, paddingBottom: 24, gap: 10 },
   bodyCentered: { flexGrow: 1, justifyContent: 'center' },
   bodyFill: { flexGrow: 1 },
@@ -303,5 +363,6 @@ const styles = StyleSheet.create({
   secondaryText: { fontSize: 15, fontWeight: '600' },
   // The same link as on Welcome and Create account.
   secondaryAction: { fontWeight: '800', textDecorationLine: 'underline' },
+  noUnderline: { textDecorationLine: 'none' },
   note: { fontSize: 12, textAlign: 'center', lineHeight: 17 },
 });

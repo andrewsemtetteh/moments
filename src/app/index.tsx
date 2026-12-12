@@ -4,19 +4,23 @@ import { StatusBar } from 'expo-status-bar';
 import { useCallback, useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { LogoMark } from '@/components/ui/Logo';
-import { useTheme } from '@/hooks/useTheme';
+import { DrawnHeartLoop } from '@/components/ui/HeartLoopMark';
+import { LAUNCH } from '@/lib/launch-palette';
 import { isIntroCompleted } from '@/lib/intro-storage';
 import { isOnboardingPaywallDone } from '@/lib/onboarding-storage';
 import { getOnboardingStep, setOnboardingStep, stepRoute } from '@/lib/onboarding-v2';
 import { needsProfileName } from '@/lib/profile-setup';
 import { useAuthStore, useRelationshipStore, useUIStore } from '@/stores';
 
-/** The heart alone, no name: same as the native splash it follows. */
-/** The plain mark; same size as the native splash (imageWidth in app.json). */
-const LOGO_SIZE = 160;
-/** The launch screen: the logo, still (no animation), for 5 seconds from when
- * it's actually on screen, then straight on to the next screen (no fade). */
+/**
+ * The launch screen: the heart-loop mark alone, drawn in line by line as if by hand
+ * (components/ui/HeartLoopMark, DrawnHeartLoop), coral on a flat deep wine. Fixed colours
+ * (lib/launch-palette), the same as the native splash in app.json (left blank so the
+ * drawing starts from nothing) and the welcome screen that follows.
+ */
+const LOGO_WIDTH = 200;
+/** How long it stays from when it's actually on screen, then straight on to the next
+ * screen (no fade). */
 const MIN_VISIBLE_MS = 5000;
 /**
  * The hold is for the cold start only. Coming back here in the same run (an invite or
@@ -33,12 +37,9 @@ export default function IndexScreen() {
   // Device-level appearance (AsyncStorage), loaded before sign-in too — so the
   // very first screen already matches whatever the person last picked, instead
   // of always flashing black then shifting to their real theme a moment later.
-  const { colors } = useTheme();
-  // Keep the native splash up until the saved theme is known, so the logo and
-  // "moments" are drawn in the right colours from the first frame.
+  // Keep the native splash up until the saved theme is known, so whatever comes next is
+  // already in the right colours.
   const themeReady = useUIStore((s) => s.themeReady);
-  // The theme's own colour: violet on Violet, black on Dark, cream on Cream, white on Default.
-  const splash = colors.splash ?? colors.background;
 
   const [minVisibleDone, setMinVisibleDone] = useState(shownThisRun);
   // When this screen is actually on screen: after the native splash has gone,
@@ -143,28 +144,17 @@ export default function IndexScreen() {
   }, [isLoading, minVisibleDone, session, relationship, user, router, replaceWithExit]);
 
   return (
-    <View style={[styles.screen, { backgroundColor: splash }]}>
-      <StatusBar style={isDarkColor(splash) ? 'light' : 'dark'} />
-      {themeReady ? (
-        <View style={styles.center}>
-          {/* The plain logo on the theme's own background, same size as the native splash, so the hand-off doesn't jump. */}
-          <LogoMark size={LOGO_SIZE} color={colors.splashMark} />
-        </View>
-      ) : null}
+    <View style={styles.screen}>
+      <StatusBar style="light" />
+      <View style={styles.center}>
+        {/* Starts drawing once the screen is really showing, so the whole stroke is seen. */}
+        <DrawnHeartLoop width={LOGO_WIDTH} play={visible} color={LAUNCH.mark} />
+      </View>
     </View>
   );
 }
 
-/** Whether a #rrggbb colour needs light status-bar icons. */
-function isDarkColor(hex: string) {
-  const h = hex.replace('#', '');
-  if (h.length !== 6) return false;
-  const [r, g, b] = [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16));
-  return 0.299 * r + 0.587 * g + 0.114 * b < 140;
-}
-
 const styles = StyleSheet.create({
-  screen: { flex: 1 },
+  screen: { flex: 1, backgroundColor: LAUNCH.bg },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-  logo: { width: LOGO_SIZE, height: LOGO_SIZE },
 });

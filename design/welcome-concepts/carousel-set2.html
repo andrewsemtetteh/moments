@@ -1,0 +1,189 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>@font-face{font-family:"DM Serif Display";src:url(file:///C:/Users/andre/OneDrive/Desktop/moments/public/fonts/DMSerifDisplay-Regular.ttf)}@font-face{font-family:"DM Serif Display";font-style:italic;src:url(file:///C:/Users/andre/OneDrive/Desktop/moments/public/fonts/DMSerifDisplay-Italic.ttf)}@font-face{font-family:Nunito;src:url(file:///C:/Users/andre/OneDrive/Desktop/moments/assets/branding/moments-heart-loop/source/Nunito-ExtraBold.ttf);font-weight:800}
+:root{--bg:#FBF3EC;--el:#F3E4D8;--sel:#F0D8C6;--ink:#2B1B16;--ink2:rgba(43,27,22,.68);--ink3:rgba(43,27,22,.46);--line:rgba(43,27,22,.1);--berry:#A83E52;--coral:#FF4D6D;--amber:#C97B3C}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#E9DFD6;font-family:"SF Pro Text","Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;color:var(--ink);padding:40px;display:flex;gap:40px;width:max-content}
+.col{display:flex;flex-direction:column;gap:16px;align-items:center}
+.label{font:700 15px/1.2 "Segoe UI",system-ui;color:#5b4a42;letter-spacing:.02em;text-transform:uppercase}
+.label b{color:var(--berry)}
+.phone{width:393px;height:852px;border-radius:54px;background:var(--bg);position:relative;overflow:hidden;box-shadow:0 0 0 10px #1b1412,0 0 0 11px #3a2e2a,0 30px 60px -20px rgba(0,0,0,.45)}
+.sb{position:absolute;top:0;left:0;right:0;height:54px;display:flex;justify-content:space-between;align-items:center;padding:6px 34px 0 44px;font:600 16px/1 "SF Pro Text","Segoe UI",system-ui;z-index:20}
+.sb .ic{display:flex;gap:6px;align-items:center}
+.island{position:absolute;top:11px;left:50%;transform:translateX(-50%);width:124px;height:36px;border-radius:20px;background:#000;z-index:21}
+.home{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);width:138px;height:5px;border-radius:3px;background:var(--ink);z-index:21}
+.light .sb{color:#fff}.light .home{background:#fff}
+.mark{display:block}
+.brand{display:flex;align-items:center;gap:9px;font:800 21px/1 "Nunito","Segoe UI",system-ui;letter-spacing:-.3px}
+h1{font:900 38px/1.02 "SF Pro Display","Segoe UI Variable Display","Segoe UI",system-ui;letter-spacing:-1.2px}
+h1 em{font-style:normal;color:var(--berry)}
+.sub{font-size:16px;line-height:1.38;color:var(--ink2)}
+.cta{height:56px;border-radius:28px;background:var(--berry);color:#fff;font:800 17px/56px "Segoe UI",system-ui;text-align:center;box-shadow:inset 0 -3px 0 rgba(0,0,0,.14)}
+.signin{text-align:center;font-size:15px;color:var(--ink2);font-weight:600}
+.signin b{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+.av{width:30px;height:30px;border-radius:50%;background-size:cover;background-position:center;border:2px solid #fff;flex:none}
+.chip{display:inline-flex;align-items:center;gap:7px;height:30px;padding:0 12px 0 4px;border-radius:15px;background:rgba(255,255,255,.94);font:700 13px/1 "Segoe UI",system-ui;color:var(--ink)}
+.chip .av{width:22px;height:22px;border:0}
+.k{font:800 11px/1 "Segoe UI",system-ui;letter-spacing:.09em;text-transform:uppercase;color:var(--ink3)}
+
+/* ---------- A: Live moment ---------- */
+.A .wrap{position:absolute;inset:62px 22px 30px;display:flex;flex-direction:column;gap:16px}
+.A .photo{position:relative;height:350px;border-radius:26px;background:url(file:///C:/Users/andre/OneDrive/Desktop/moments/public/landing/photos/moment-sunset.jpg) center 60%/cover;box-shadow:0 18px 30px -18px rgba(61,42,34,.55)}
+.A .photo .chip{position:absolute;left:12px;top:12px}
+.A .cap{position:absolute;left:12px;bottom:12px;right:60px;background:rgba(255,255,255,.94);border-radius:16px 16px 16px 4px;padding:10px 12px;font:600 14px/1.3 "Segoe UI",system-ui}
+.A .react{position:absolute;right:12px;bottom:12px;width:40px;height:40px;border-radius:50%;background:var(--berry);display:grid;place-items:center}
+.A .q{background:var(--el);border-radius:20px;padding:14px 16px;display:flex;gap:12px;align-items:center}
+.A .q .t{font:800 15px/1.3 "Segoe UI",system-ui;flex:1}
+.A .duo{display:flex}.A .duo .av+.av{margin-left:-9px}
+.A .stack{margin-top:auto;display:flex;flex-direction:column;gap:14px}
+
+/* ---------- B: Story, real app ---------- */
+.B .hero{position:absolute;left:0;right:0;top:0;height:530px;background:url(file:///C:/Users/andre/OneDrive/Desktop/moments/public/landing/photos/trip-gondola.jpg) center/cover}
+.B .hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.38) 0,rgba(0,0,0,0) 26%,rgba(0,0,0,0) 60%,rgba(0,0,0,.25))}
+.B .bars{position:absolute;top:62px;left:22px;right:22px;display:flex;gap:5px;z-index:5}
+.B .bars i{flex:1;height:3px;border-radius:2px;background:rgba(255,255,255,.4);position:relative;overflow:hidden}
+.B .bars i.on{background:#fff}.B .bars i.half::after{content:"";position:absolute;inset:0 55% 0 0;background:#fff}
+.B .notif{position:absolute;z-index:5;left:22px;right:22px;top:84px;border-radius:20px;background:rgba(255,255,255,.95);padding:11px 14px;display:flex;gap:11px;align-items:center;box-shadow:0 12px 24px -14px rgba(0,0,0,.5)}
+.B .notif .ai{width:38px;height:38px;border-radius:10px;background:var(--coral);display:grid;place-items:center;flex:none}
+.B .notif p{font:600 13.5px/1.3 "Segoe UI",system-ui}.B .notif p b{display:block;font-weight:800}
+.B .notif small{margin-left:auto;align-self:flex-start;font:600 12px/1 "Segoe UI";color:var(--ink3)}
+.B .react{position:absolute;z-index:5;right:22px;top:420px;display:flex;gap:6px}
+.B .react span{height:38px;padding:0 13px;border-radius:19px;background:rgba(255,255,255,.95);font:700 14px/38px "Segoe UI";display:inline-flex;gap:6px;align-items:center}
+.B .sheet{position:absolute;left:0;right:0;bottom:0;top:490px;background:var(--bg);border-radius:30px 30px 0 0;padding:28px 24px 34px;display:flex;flex-direction:column;gap:12px}
+.B .sheet .cta{margin-top:auto}
+
+/* ---------- C: Two clocks ---------- */
+.C{background:#241A15}
+.C .sb{color:#F7ECE4}.C .home{background:var(--ink)}
+.C .top{position:absolute;left:0;right:0;top:0;height:470px;background:#241A15;color:#F7ECE4}
+.C .clocks{position:absolute;top:96px;left:24px;right:24px;display:flex;justify-content:space-between}
+.C .clock .city{font:700 12px/1 "Segoe UI";letter-spacing:.1em;text-transform:uppercase;color:rgba(247,236,228,.55)}
+.C .clock .time{font:800 44px/1 "Segoe UI Variable Display","Segoe UI";letter-spacing:-1.5px;margin-top:8px}
+.C .clock .who{display:flex;align-items:center;gap:8px;margin-top:12px;font:700 14px/1 "Segoe UI"}
+.C .clock.r{text-align:right}.C .clock.r .who{justify-content:flex-end}
+.C .clock .who .av{width:26px;height:26px;border-color:#241A15}
+.C .arc{position:absolute;top:238px;left:0;width:393px}
+.C .stat{position:absolute;top:388px;left:24px;right:24px;display:flex;gap:10px}
+.C .stat div{flex:1;background:rgba(247,236,228,.07);border-radius:16px;padding:12px 14px;font:600 12.5px/1.25 "Segoe UI";color:rgba(247,236,228,.7)}
+.C .stat b{display:block;color:#F7ECE4;font:800 18px/1.1 "Segoe UI";margin-bottom:3px}
+.C .bottom{position:absolute;left:0;right:0;bottom:0;top:470px;background:var(--bg);border-radius:30px 30px 0 0;padding:28px 24px 34px;display:flex;flex-direction:column;gap:12px}
+.C .bottom .cta{margin-top:auto}
+
+/* ---------- D: Question first ---------- */
+.D{background:var(--berry)}
+.D .sb{color:#fff}.D .home{background:var(--ink)}
+.D .top{position:absolute;inset:0 0 auto 0;height:520px;color:#fff;padding:74px 24px 0}
+.D .brand{color:#fff}
+.D .day{margin-top:30px;font:800 12px/1 "Segoe UI";letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.7)}
+.D .qq{font:900 35px/1.08 "SF Pro Display","Segoe UI Variable Display","Segoe UI";letter-spacing:-1px;margin-top:12px}
+.D .ans{margin-top:30px;display:flex;flex-direction:column;gap:10px}
+.D .b{max-width:82%;padding:12px 15px;border-radius:20px;font:600 15px/1.3 "Segoe UI"}
+.D .b.her{background:rgba(255,255,255,.16);border-bottom-left-radius:6px;display:flex;gap:10px;align-items:center}
+.D .b.her .blur{filter:blur(5px);opacity:.9}
+.D .b.her .lk{flex:none;width:26px;height:26px;border-radius:50%;background:rgba(255,255,255,.22);display:grid;place-items:center}
+.D .b.me{align-self:flex-end;background:#fff;color:var(--ink);border-bottom-right-radius:6px;display:flex;align-items:center;gap:4px}
+.D .b.me .caret{width:2px;height:18px;background:var(--berry);animation:none}
+.D .hint{font:600 13px/1.3 "Segoe UI";color:rgba(255,255,255,.75);display:flex;gap:7px;align-items:center}
+.D .bottom{position:absolute;left:0;right:0;bottom:0;top:520px;background:var(--bg);border-radius:30px 30px 0 0;padding:26px 24px 34px;display:flex;flex-direction:column;gap:12px}
+.D .feats{display:flex;gap:8px;flex-wrap:wrap}
+.D .feats span{height:32px;padding:0 12px;border-radius:16px;background:var(--el);font:700 13px/32px "Segoe UI";display:inline-flex;gap:6px;align-items:center}
+.D .bottom .cta{margin-top:auto}
+
+@font-face{font-family:Hand;src:url(file:///C:/Users/andre/OneDrive/Desktop/moments/public/fonts/CaveatBrush-Regular.ttf)}
+body{gap:26px;align-items:flex-start}
+.col{gap:12px}
+.note{width:393px;font:600 13.5px/1.4 "Segoe UI";color:#5b4a42;text-align:center}.note b{color:var(--ink)}
+.arrow{align-self:center;margin-top:-40px;color:#a08f86;font:700 28px/1 "Segoe UI"}
+.T{--c:#FF4D6D}
+.T .bars{position:absolute;top:58px;left:22px;right:22px;display:flex;gap:5px}
+.T .bars i{flex:1;height:3px;border-radius:2px;background:rgba(43,27,22,.12);position:relative;overflow:hidden}
+.T .bars i.on{background:var(--ink)}.T .bars i.cur::after{content:"";position:absolute;inset:0 45% 0 0;background:var(--ink)}
+.T .logo{position:absolute;top:76px;left:22px}
+.T .art{position:absolute;left:22px;right:22px;top:124px;height:372px}
+.T .copy{position:absolute;left:24px;right:24px;top:516px}
+.T .copy h1{font-size:34px}.T .copy h1 em{color:var(--c)}
+.T .copy .sub{margin-top:8px}
+.T .foot{position:absolute;left:24px;right:24px;bottom:34px;display:flex;flex-direction:column;gap:14px}
+.T .cta{background:var(--c)}
+/* 1 everyday */
+.p1{position:absolute;inset:0 0 118px 0;border-radius:24px;background:url(file:///C:/Users/andre/OneDrive/Desktop/moments/public/landing/photos/moment-sunset.jpg) center 55%/cover;box-shadow:0 18px 30px -18px rgba(61,42,34,.55)}
+.p1 .tag{position:absolute;left:12px;bottom:12px;height:32px;padding:0 13px;border-radius:16px;background:rgba(255,249,244,.94);font:700 14px/32px "Segoe UI"}
+.voice{position:absolute;left:0;right:0;bottom:62px;height:44px;display:flex;align-items:center;gap:12px}
+.voice .pl{width:40px;height:40px;border-radius:50%;background:var(--c);display:grid;place-items:center;flex:none}
+.voice .wv{flex:1;display:flex;align-items:center;gap:3px;height:30px}
+.voice .wv i{flex:1;border-radius:2px;background:var(--c)}
+.voice span{font:700 14px "Segoe UI"}
+.moods{position:absolute;left:0;right:0;bottom:0;height:52px;border-radius:18px;background:#FBE3E3;display:flex;align-items:center}
+.moods div{flex:1;display:flex;align-items:center;gap:8px;padding:0 12px;font:700 13.5px "Segoe UI";white-space:nowrap}
+.moods div+div{border-left:1.5px solid rgba(255,77,109,.25)}
+.moods .av{width:32px;height:32px}
+.moods .f{width:24px;height:24px;border-radius:50%;border:2px solid currentColor;display:grid;place-items:center;font:800 11px/1 "Segoe UI"}
+/* 2 space */
+.p2{position:absolute;inset:0;border-radius:24px;overflow:hidden;background:url(file:///C:/Users/andre/OneDrive/Desktop/moments/public/landing/photos/trip-kayak.jpg) center/cover;box-shadow:0 18px 30px -18px rgba(61,42,34,.55)}
+.p2 .lbl{position:absolute;left:16px;bottom:96px;color:#fff;font:600 15px "Segoe UI";text-shadow:0 1px 6px rgba(0,0,0,.5)}
+.p2 .q{position:absolute;left:0;right:0;bottom:0;height:84px;background:#FBE3E3;padding:14px 18px;display:flex;align-items:center;gap:12px}
+.p2 .q b{display:block;color:#C2334D;font:700 14px "Segoe UI";margin-bottom:3px}
+.p2 .q p{flex:1;font:600 16px "Segoe UI"}
+/* 3 play */
+.cards{position:absolute;inset:0}
+.gc{position:absolute;width:190px;height:258px;border-radius:22px;padding:18px;box-shadow:0 16px 26px -16px rgba(61,42,34,.45)}
+.gc.l{left:-14px;top:78px;width:170px;padding-right:58px;background:#FBD8DC;transform:rotate(-12deg)}
+.gc.r{right:-14px;top:84px;width:170px;padding-left:66px;text-align:right;background:#FFE9D6;transform:rotate(11deg)}.gc.r .vs{justify-content:flex-end}
+.gc h3{font:900 19px/1.08 "Segoe UI";letter-spacing:-.4px}
+.gc.m{left:50%;top:22px;margin-left:-100px;width:200px;height:300px;background:var(--c);color:#fff;z-index:2;transform:rotate(2deg)}
+.gc.m h3{text-align:center;font-size:25px}
+.gc.m .in{margin-top:12px;background:#FFF9F4;border-radius:16px;padding:12px;color:var(--ink)}
+.gc.m .in p{font:700 14px/1.25 "Segoe UI";text-align:center;margin-bottom:9px}
+.opt{height:38px;border-radius:12px;background:#FBE3E3;font:700 14px/38px "Segoe UI";padding:0 12px;margin-top:7px;display:flex;align-items:center;gap:8px}
+.opt.sel{background:var(--ink);color:#fff}
+.bigq{font:900 64px/1 "Segoe UI";color:#C2334D;opacity:.85;margin-top:20px}
+.vs{display:flex;gap:6px;margin-top:22px}.vs i{width:26px;height:26px;border-radius:50%;background:var(--c);opacity:.9}.vs i+i{background:#C97B3C}
+/* 4 closer */
+.pol{position:absolute;background:#FFF9F0;padding:10px 10px 44px;border-radius:4px;box-shadow:0 18px 30px -16px rgba(61,42,34,.5)}
+.pol i{display:block;background-size:cover;background-position:center}
+.pol.a{left:0;top:6px;transform:rotate(-6deg)}.pol.a i{width:190px;height:180px;background-image:url(file:///C:/Users/andre/OneDrive/Desktop/moments/public/landing/photos/memory-holding-hands.jpg)}
+.pol.b{right:0;top:150px;transform:rotate(5deg)}.pol.b i{width:180px;height:150px;background-image:url(file:///C:/Users/andre/OneDrive/Desktop/moments/public/landing/photos/trip-peak.jpg)}
+.pol .h{position:absolute;left:0;right:0;bottom:8px;text-align:center;font:28px/1 Hand;color:#5b3b30}
+.tape{position:absolute;width:74px;height:24px;background:rgba(255,230,128,.75);top:-10px;left:50%;margin-left:-37px;transform:rotate(-4deg)}
+.T4 .copy h1{font-family:"DM Serif Display",Georgia,serif;font-weight:400;font-size:40px;letter-spacing:-.6px;line-height:1}
+.T4 .copy h1 em{font-style:italic}
+</style></head><body><svg width="0" height="0" style="position:absolute">
+  <symbol id="m" viewBox="22 40 376 232">
+    <g fill="none" stroke="currentColor" stroke-width="15" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M194 104 C202 72 222 50 252 50 C290 50 316 80 304 122 C294 160 248 196 200 224 C150 252 90 262 30 260"/>
+      <path d="M194 104 C186 72 168 50 140 50 C104 50 78 82 90 124 C100 158 136 190 169 212.7"/>
+      <path d="M219.8 240.1 C238.2 247.6 258.1 253 280 256 C316 261 340 260 356 258"/>
+      <path d="M30 230 C62.6 228.4 96.6 225.4 134.1 216.8"/>
+    </g><circle cx="384" cy="247" r="10" fill="currentColor"/>
+  </symbol>
+  <symbol id="heart" viewBox="0 0 24 24"><path fill="currentColor" d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.8 4.5c2.1 0 3.6 1.2 4.4 2.5h1.6c.8-1.3 2.3-2.5 4.4-2.5 3.8 0 5.9 3.9 4.4 7.3C19.5 16.4 12 21 12 21z"/></symbol>
+  <symbol id="lock" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" d="M7 11V8a5 5 0 0 1 10 0v3M6 11h12v9H6z"/></symbol>
+  <symbol id="sig" viewBox="0 0 70 14"><path fill="currentColor" d="M0 10h4v4H0zM6 7h4v7H6zM12 4h4v10h-4zM18 0h4v14h-4z"/><path fill="none" stroke="currentColor" stroke-width="1.8" d="M30 6.5a10 10 0 0 1 14 0M33 9.5a5.5 5.5 0 0 1 8 0"/><circle cx="37" cy="12.4" r="1.5" fill="currentColor"/><rect x="48" y="1.5" width="19" height="11" rx="3" fill="none" stroke="currentColor" stroke-width="1.2" opacity=".5"/><rect x="50" y="3.5" width="15" height="7" rx="1.6" fill="currentColor"/></symbol>
+</svg><div class="col"><div class="label"><b>1</b> · Moments</div>
+<div class="phone T "><div class="island"></div><div class="sb"><span>9:41</span><span class="ic"><svg width="70" height="14"><use href="#sig"/></svg></span></div>
+<div class="bars"><i class="cur"></i><i class=""></i><i class=""></i><i class=""></i></div><div class="logo brand"><svg class="mark" width="44" height="27" style="color:var(--c)"><use href="#m"/></svg>moments</div>
+<div class="art"><div class="p1"><span class="tag">A little moment</span></div>
+<div class="voice"><div class="pl"><svg width="14" height="16" viewBox="0 0 14 16"><path d="M2 1l11 7-11 7z" fill="#fff"/></svg></div><div class="wv"><i style="height:80%"></i><i style="height:100%"></i><i style="height:45%"></i><i style="height:50%"></i><i style="height:90%"></i><i style="height:60%"></i><i style="height:45%"></i><i style="height:45%"></i><i style="height:30%"></i><i style="height:50%"></i><i style="height:35%"></i><i style="height:100%"></i><i style="height:30%"></i><i style="height:80%"></i><i style="height:35%"></i><i style="height:35%"></i><i style="height:70%"></i><i style="height:100%"></i><i style="height:60%"></i><i style="height:45%"></i><i style="height:100%"></i><i style="height:80%"></i><i style="height:30%"></i><i style="height:100%"></i><i style="height:100%"></i><i style="height:80%"></i><i style="height:60%"></i><i style="height:100%"></i><i style="height:100%"></i><i style="height:70%"></i></div><span>0:12</span></div>
+<div class="moods"><div><span class="av" style="background-image:url(file:///C:/Users/andre/OneDrive/Desktop/moments/public/landing/photos/play-piggyback.jpg)"></span>You · Calm</div><div><span class="av" style="background-image:url(file:///C:/Users/andre/OneDrive/Desktop/moments/public/landing/photos/memory-holding-hands.jpg)"></span>Maya · Happy</div></div></div>
+<div class="copy"><h1>Your everyday,<br><em>together.</em></h1><p class="sub">Moments, moods and voice notes. Just between you two.</p></div>
+<div class="foot"><div class="cta">Get started</div><div class="signin">Already have an account? <b>Sign in</b></div></div><div class="home"></div></div>
+<div class="note"><b>Motion:</b> the voice note waveform plays; both moods pop in.</div></div><div class="arrow">›</div><div class="col"><div class="label"><b>2</b> · Daily question</div>
+<div class="phone T "><div class="island"></div><div class="sb"><span>9:41</span><span class="ic"><svg width="70" height="14"><use href="#sig"/></svg></span></div>
+<div class="bars"><i class="on"></i><i class="cur"></i><i class=""></i><i class=""></i></div><div class="logo brand"><svg class="mark" width="44" height="27" style="color:var(--c)"><use href="#m"/></svg>moments</div>
+<div class="art"><div class="p2"><span class="lbl">Our Sunday</span><div class="q"><p><b>Today’s question</b>What made you smile today?</p><svg width="26" height="26" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z" fill="none" stroke="#2B1B16" stroke-width="2" stroke-linejoin="round"/></svg></div></div></div>
+<div class="copy"><h1>A space just<br>for <em>you two.</em></h1><p class="sub">Share the everyday. Make time for each other.</p></div>
+<div class="foot"><div class="cta">Get started</div><div class="signin">Already have an account? <b>Sign in</b></div></div><div class="home"></div></div>
+<div class="note"><b>Motion:</b> the question card slides up under the photo.</div></div><div class="arrow">›</div><div class="col"><div class="label"><b>3</b> · Games</div>
+<div class="phone T "><div class="island"></div><div class="sb"><span>9:41</span><span class="ic"><svg width="70" height="14"><use href="#sig"/></svg></span></div>
+<div class="bars"><i class="on"></i><i class="on"></i><i class="cur"></i><i class=""></i></div><div class="logo brand"><svg class="mark" width="44" height="27" style="color:var(--c)"><use href="#m"/></svg>moments</div>
+<div class="art"><div class="cards"><div class="gc l"><h3>How well do you know me?</h3><div class="bigq">?</div></div><div class="gc r"><h3>Today’s question</h3><div class="vs"><i></i><i></i></div></div>
+<div class="gc m"><h3>Would you rather</h3><div class="in"><p>A quiet night in or a spontaneous trip?</p><div class="opt">Night in</div><div class="opt sel">Spontaneous trip</div></div></div></div></div>
+<div class="copy"><h1>Keep the spark<br><em>playful.</em></h1><p class="sub">Couples games, daily questions and a little friendly competition.</p></div>
+<div class="foot"><div class="cta">Get started</div><div class="signin">Already have an account? <b>Sign in</b></div></div><div class="home"></div></div>
+<div class="note"><b>Motion:</b> the cards fan out; an answer gets picked.</div></div><div class="arrow">›</div><div class="col"><div class="label"><b>4</b> · Memories</div>
+<div class="phone T T4"><div class="island"></div><div class="sb"><span>9:41</span><span class="ic"><svg width="70" height="14"><use href="#sig"/></svg></span></div>
+<div class="bars"><i class="on"></i><i class="on"></i><i class="on"></i><i class="cur"></i></div><div class="logo brand"><svg class="mark" width="44" height="27" style="color:var(--c)"><use href="#m"/></svg>moments</div>
+<div class="art"><div class="pol a"><span class="tape"></span><i></i><span class="h">our first trip</span></div><div class="pol b"><span class="tape"></span><i></i><span class="h">our little moments</span></div></div>
+<div class="copy"><h1>A little <em>closer,</em><br>every day.</h1><p class="sub">Your photos, conversations and memories. In a space just for you two.</p></div>
+<div class="foot"><div class="cta">Get started</div><div class="signin">Already have an account? <b>Sign in</b></div></div><div class="home"></div></div>
+<div class="note"><b>Motion:</b> the polaroids drop onto the page like they’re being stuck in an album.</div></div></body></html>

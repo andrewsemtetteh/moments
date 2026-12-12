@@ -54,11 +54,13 @@ export function AuthTextField({
   const [focused, setFocused] = useState(false);
   const floated = focused || value.length > 0;
   const bold = variant === 'bold';
+  // Filled fields (the sign-in screens): the label floats up inside the field, not onto a border.
+  const soft = !!colors.softFields;
   // The page's own background (auth pages), unless a screen on a card passes its colour.
-  const fieldBg = fieldBackgroundColor ?? colors.background;
-  // Where the label rests (inside) and floats to (on the border line).
+  const fieldBg = fieldBackgroundColor ?? (soft ? colors.surface : colors.background);
+  // Where the label rests (inside) and floats to (on the border line, or the top of a filled field).
   const restTop = bold ? 19 : 14;
-  const floatTop = bold ? -10 : -9;
+  const floatTop = soft ? 8 : bold ? -10 : -9;
   const restSize = bold ? 16 : 15;
   const floatSize = bold ? 12 : 11;
   const restColor = colors.textSecondary;
@@ -93,7 +95,7 @@ export function AuthTextField({
       // notch blends in perfectly instead of masking with a mismatched patch —
       // that mismatch, not the masking itself, was what made the border look
       // "spoiled." Without this, the border line visibly cuts through the text.
-      backgroundColor: labelProgress.value > 0.05 ? fieldBg : 'transparent',
+      backgroundColor: !soft && labelProgress.value > 0.05 ? fieldBg : 'transparent',
     };
   });
 
@@ -102,6 +104,8 @@ export function AuthTextField({
       style={[
         styles.container,
         bold && styles.containerBold,
+        // Filled; with no label inside (one shown above it), the text sits in the middle.
+        soft && (label ? styles.containerSoft : styles.containerSoftBare),
         { backgroundColor: fieldBg },
         containerAnimStyle,
         containerStyle,
@@ -161,6 +165,9 @@ const styles = StyleSheet.create({
   // The onboarding name field's look.
   containerBold: { borderWidth: 2, borderRadius: 16, minHeight: 58, paddingHorizontal: 16 },
   labelBold: { left: 12, fontWeight: '800', lineHeight: 18 },
+  // Filled: taller, softer corners, the text sitting under the floated label.
+  containerSoft: { borderRadius: 18, minHeight: 62, paddingTop: 20, paddingBottom: 6 },
+  containerSoftBare: { borderRadius: 18, minHeight: 62 },
   inputBold: { fontSize: 18, fontWeight: '700' },
   inputRow: {
     flexDirection: 'row',
@@ -168,6 +175,9 @@ const styles = StyleSheet.create({
   },
   input: {
     flex: 1,
+    // Lets the text shrink to the room it has, so a button beside it (the password's eye)
+    // stays inside the field on narrow phones.
+    minWidth: 0,
     fontSize: 15,
     paddingVertical: 4,
     paddingTop: 6,

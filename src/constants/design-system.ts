@@ -11,6 +11,8 @@ export interface ThemeColors {
   boldBorder?: boolean;
   /** The onboarding / Wrapped sticker look: ink outlines, pastel cards, pill buttons, heavier headings. */
   sticker?: boolean;
+  /** Filled text fields with no outline at rest (an outline only while typing): the sign-in screens. */
+  softFields?: boolean;
   /** Surfaces */
   background: string;
   backgroundElevated: string;
@@ -269,6 +271,37 @@ const DARK: ThemeColors = {
   chatBackground: '#0E0E0E',
   chatBubbleSelfText: INK,
   chatReadReceipt: '#FFFFFF',
+  shadow: '#000000',
+};
+
+/**
+ * The signed-out screens (sign up, sign in, codes, password reset): the welcome's deep wine with
+ * ivory text and coral buttons, whatever theme is saved, so the first minute feels like one app.
+ * Used through the auth layout's ThemeOverride (hooks/useTheme), never as a pickable theme.
+ */
+export const LAUNCH_COLORS: ThemeColors = {
+  ...DARK,
+  sticker: false,
+  softFields: true,
+  background: '#24101C',
+  backgroundElevated: '#2C1423',
+  surface: '#361B2C',
+  surfaceElevated: '#412336',
+  surfaceGlass: 'rgba(255,249,244,0.06)',
+  text: '#FFF9F4',
+  textSecondary: 'rgba(255,249,244,0.74)',
+  textTertiary: 'rgba(255,249,244,0.52)',
+  accent: '#F94A60',
+  onAccent: '#FFFFFF',
+  accentSoft: 'rgba(249,74,96,0.16)',
+  accentMuted: '#412336',
+  highlight: '#FF4D6D',
+  highlightText: '#FF6B85',
+  border: 'rgba(255,249,244,0.12)',
+  borderStrong: 'rgba(255,249,244,0.24)',
+  error: '#FF8A8A',
+  chatBackground: '#24101C',
+  gradientHero: ['#24101C', '#24101C', '#24101C'],
   shadow: '#000000',
 };
 

@@ -5,16 +5,16 @@
     "owner": "andrewsemtetteh",
     "version": "1.0.0",
     "orientation": "portrait",
-    "icon": "./assets/images/app-icon.png",
+    "icon": "./assets/images/app-icon-heart-loop.png",
     "splash": {
-      "image": "./assets/images/splash-mark.png",
+      "image": "./assets/images/splash-blank.png",
       "resizeMode": "contain",
-      "backgroundColor": "#FFFFFF"
+      "backgroundColor": "#250112"
     },
     "scheme": "moments",
     "userInterfaceStyle": "automatic",
     "ios": {
-      "icon": "./assets/images/app-icon.png",
+      "icon": "./assets/images/app-icon-heart-loop.png",
       "bundleIdentifier": "com.vasemti.moments",
       "supportsTablet": false,
       "usesAppleSignIn": true,
@@ -30,9 +30,9 @@
     "android": {
       "package": "com.vasemti.moments",
       "adaptiveIcon": {
-        "backgroundColor": "#1F1B3A",
-        "foregroundImage": "./assets/images/app-icon-android-foreground.png",
-        "monochromeImage": "./assets/images/app-icon-android-foreground.png"
+        "backgroundColor": "#FF4D6D",
+        "foregroundImage": "./assets/images/app-icon-heart-loop-android-foreground.png",
+        "monochromeImage": "./assets/images/app-icon-heart-loop-android-foreground.png"
       },
       "predictiveBackGestureEnabled": false,
       "softwareKeyboardLayoutMode": "resize",
@@ -61,7 +61,7 @@
     },
     "web": {
       "output": "static",
-      "favicon": "./assets/images/moments-logo.png"
+      "favicon": "./assets/images/favicon-heart-loop.png"
     },
     "plugins": [
       [
@@ -84,20 +84,20 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#FFFFFF",
-          "image": "./assets/images/splash-mark.png",
+          "backgroundColor": "#250112",
+          "image": "./assets/images/splash-blank.png",
           "imageWidth": 160,
           "dark": {
-            "backgroundColor": "#0E0E0E",
-            "image": "./assets/images/splash-mark.png"
+            "backgroundColor": "#250112",
+            "image": "./assets/images/splash-blank.png"
           },
           "android": {
-            "backgroundColor": "#FFFFFF",
-            "image": "./assets/images/splash-mark.png",
+            "backgroundColor": "#250112",
+            "image": "./assets/images/splash-blank.png",
             "imageWidth": 160,
             "dark": {
-              "backgroundColor": "#0E0E0E",
-              "image": "./assets/images/splash-mark.png"
+              "backgroundColor": "#250112",
+              "image": "./assets/images/splash-blank.png"
             }
           }
         }
@@ -146,7 +146,7 @@
       [
         "expo-notifications",
         {
-          "icon": "./assets/images/notification-icon.png",
+          "icon": "./assets/images/notification-icon-heart-loop.png",
           "color": "#FF4D6D"
         }
       ],
